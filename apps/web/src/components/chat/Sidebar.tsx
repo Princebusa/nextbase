@@ -1,4 +1,5 @@
 import { BookOpen, PenSquare } from "lucide-react"
+import { AmpereLogo } from "../AmpereLogo"
 
 export function Sidebar({
   onNewChat,
@@ -11,7 +12,7 @@ export function Sidebar({
     <aside className="sidebar">
       <div className="brand">
         <span className="brand-mark" aria-hidden="true">
-          A
+          <AmpereLogo size={16} />
         </span>
         Ampere
       </div>
