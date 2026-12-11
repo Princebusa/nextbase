@@ -47,6 +47,14 @@ curl -s http://localhost:4000/api/v1/chat \
 
 The JSON includes `answer`, `sources` (a quote from a retrieved chunk), and `run.steps`.
 
+Add `"stream": true` to get server-sent events instead. `step` events arrive as the harness works, then `answer` (status and label), `delta` pieces of the verified text, and a final `done` event with the same JSON as above. Text is sent only after the quote check passes. An `error` event carries `code` and `message`.
+
+```bash
+curl -N http://localhost:4000/api/v1/chat \
+  -H "content-type: application/json" \
+  -d "{\"message\":\"How do I connect Telegram?\",\"stream\":true}"
+```
+
 A billing question such as "Why was I charged twice?" returns `escalated` and does not search the docs. A question the docs do not support returns `refused`.
 
 ## Checks
