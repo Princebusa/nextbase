@@ -4,7 +4,7 @@ Documentation-grounded support assistant for [Ampere](https://docs.ampere.sh/doc
 
 ## What is running today
 
-The Express API in `apps/api`. The React app in `apps/web` is the UI shell and does not call the model.
+The Express API in `apps/api`, and the React chat in `apps/web`. The browser calls the API only. It does not call the model.
 
 ## Setup
 
@@ -26,7 +26,14 @@ bun run ingest
 bun run dev
 ```
 
-The API listens on `http://localhost:4000`.
+The API listens on `http://localhost:4000`. In another terminal:
+
+```bash
+cd apps/web
+bun run dev
+```
+
+Open `http://localhost:3000`. Ask a question there. The answer shows a status, and "What I used" lists the harness steps. Sources stay collapsed until you open them.
 
 `GET /api/v1/health` returns `database: "up"` when Postgres is reachable.
 
