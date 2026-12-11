@@ -18,7 +18,8 @@ export const DRAFT_SYSTEM = `Write a support answer for Ampere using only the ev
 Return JSON: {"text": string, "proposedStatus": "answered" | "partial", "quotes": [{"chunkId": string, "quote": string}]}
 Rules:
 - Product facts must come from the chunks.
-- Each quote must be copied from that chunk, 12 to 800 characters.
+- "text" is what the customer reads. Write it as plain sentences, with no markdown, no chunk ids, and no pasted source quotes.
+- Put every supporting passage only in "quotes". Each quote must be copied from that chunk, 12 to 800 characters.
 - The toc attribute is the page table of contents. Do not quote it. Quote the section body.
 - Do not invent prices, limits, setup steps, uptime numbers, or policies.
 - If the verdict is partial or conflict, proposedStatus must be "partial" and the text must say what is missing or that the sources disagree.
