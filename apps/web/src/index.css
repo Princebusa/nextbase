@@ -549,8 +549,81 @@ body {
   max-width: 62ch;
 }
 
-.next-action[data-type="human_support"] {
-  color: #8e3a48;
+.support-card {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  max-width: 34rem;
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgba(17, 17, 17, 0.08),
+    0 6px 18px -8px rgba(17, 17, 17, 0.18);
+}
+
+.support-icon {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #d6ff3f;
+  color: #111;
+}
+
+.support-copy {
+  min-width: 0;
+}
+
+.support-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.support-text {
+  margin: 4px 0 0;
+  color: #555;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.support-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 9px 14px 9px 16px;
+  border-radius: 999px;
+  background: #111;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 160ms,
+    transform 160ms;
+}
+
+.support-button:hover {
+  background: #2b2b2b;
+  transform: translateY(-1px);
+}
+
+.support-button:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 3px;
+}
+
+.support-address {
+  margin: 8px 0 0;
+  color: #8a8a8a;
+  font-size: 12.5px;
+  user-select: all;
 }
 
 .thinking {

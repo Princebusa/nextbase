@@ -30,9 +30,16 @@ export type SourceCitation = {
   quote: string
 }
 
+export type SupportContact = {
+  label: string
+  email: string
+  href: string
+}
+
 export type NextAction = {
   type: "none" | "clarify" | "human_support" | "documentation"
   message: string | null
+  contact?: SupportContact
 }
 
 export type ChatResponse = {
