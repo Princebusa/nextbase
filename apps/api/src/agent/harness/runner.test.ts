@@ -272,6 +272,8 @@ describe("support harness", () => {
     )
     expect(result.terminal).toBe("escalated")
     expect(result.nextAction?.type).toBe("human_support")
+    expect(result.nextAction?.contact?.email).toBe("support@ampere.sh")
+    expect(result.nextAction?.contact?.href.startsWith("mailto:support@ampere.sh")).toBe(true)
     expect(result.steps.some((step) => step.step === "retrieve")).toBe(false)
   })
 

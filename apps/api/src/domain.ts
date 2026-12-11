@@ -41,9 +41,17 @@ export type SourceCitation = {
   quote: string
 }
 
+export type SupportContact = {
+  label: string
+  email: string
+  href: string
+}
+
 export type NextAction = {
   type: NextActionType
   message: string | null
+  // Present when a person has to take over: where to reach them.
+  contact?: SupportContact
 }
 
 export type TraceStepName =

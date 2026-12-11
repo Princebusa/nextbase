@@ -28,6 +28,7 @@ export const chatResponseSchema = z.object({
   nextAction: z.object({
     type: z.enum(["none", "clarify", "human_support", "documentation"]),
     message: z.string().nullable(),
+    contact: z.object({ label: z.string(), email: z.string(), href: z.string() }).optional(),
   }),
   run: z.object({
     id: z.string(),

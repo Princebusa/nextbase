@@ -9,7 +9,7 @@ import type { EvidenceItem, HistoryMessage, SourceCitation, TraceEvent } from ".
 import type { AnswerStatus, NextAction, StopReason } from "../../domain.js"
 import { config } from "../../config.js"
 import { DependencyError, ModelOutputError, ModelTimeoutError } from "../../llm/errors.js"
-import { REDACTION_NOTICE, SUPPORT_NEXT, checkInput } from "../guardrails/input.js"
+import { HUMAN_SUPPORT_ACTION, NOT_DOCUMENTED_ACTION, REDACTION_NOTICE, checkInput } from "../guardrails/input.js"
 import { emptyMemory } from "../memory/memory.js"
 import type { ConversationMemory } from "../memory/types.js"
 import { classifyIntent } from "../router/intent.js"
@@ -96,7 +96,7 @@ export async function runHarness(
         status: "escalated",
         text: gate.text,
         stopReason: "policy_escalated",
-        nextAction: { type: "human_support", message: SUPPORT_NEXT },
+        nextAction: HUMAN_SUPPORT_ACTION,
       })
     }
     trace.push({ step: "policy", outcome: "allow" })
@@ -132,13 +132,23 @@ export async function runHarness(
       })
     }
     if (assessment.verdict === "none" || pack.length === 0) {
-      return finish({ status: "refused", text: NO_EVIDENCE, stopReason: "no_evidence" })
+      return finish({
+        status: "refused",
+        text: NO_EVIDENCE,
+        stopReason: "no_evidence",
+        nextAction: NOT_DOCUMENTED_ACTION,
+      })
     }
 
     // 5. Draft, with the output guardrails inside the draft step.
     const drafted = await draftAnswer(turn, { pack, verdict: assessment.verdict, missing: assessment.missing })
     if (!drafted.ok) {
-      return finish({ status: "refused", text: UNVERIFIED, stopReason: "unverified_draft" })
+      return finish({
+        status: "refused",
+        text: UNVERIFIED,
+        stopReason: "unverified_draft",
+        nextAction: NOT_DOCUMENTED_ACTION,
+      })
     }
 
     const cap: "answered" | "partial" = assessment.verdict === "sufficient" ? "answered" : "partial"

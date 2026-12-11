@@ -1,5 +1,5 @@
 import type { AnswerLabel, AnswerStatus, NextAction, SourceCitation, StopReason, TraceEvent } from "../../domain.js"
-import { SUPPORT_NEXT } from "../guardrails/input.js"
+import { HUMAN_SUPPORT_ACTION } from "../guardrails/input.js"
 
 export const LABELS: Record<AnswerStatus, AnswerLabel> = {
   answered: "Supported",
@@ -77,7 +77,7 @@ export function failureResult(input: {
 export function nextActionFor(status: "answered" | "partial", verdict: string, message: string): NextAction {
   if (status === "answered") return NO_ACTION
   if (verdict === "conflict" && /\b(price|pricing|credit|plan|limit|billing)\b/i.test(message)) {
-    return { type: "human_support", message: SUPPORT_NEXT }
+    return HUMAN_SUPPORT_ACTION
   }
   if (verdict === "conflict") {
     return {

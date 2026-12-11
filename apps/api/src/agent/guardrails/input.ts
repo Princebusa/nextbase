@@ -1,22 +1,45 @@
 // Input guardrails. Pure rules, no model. They run before routing, retrieval, and any model call.
 
+import type { NextAction, SupportContact } from "../../domain.js"
+
+export const SUPPORT_EMAIL = "support@ampere.sh"
+
 export const SUPPORT_NEXT =
-  "Ampere support needs to look at this account. Contact Ampere support and include your account email."
+  "Email our support team and include your account email so a specialist can find your account."
+
+export const SUPPORT_CONTACT: SupportContact = {
+  label: "Email human support",
+  email: SUPPORT_EMAIL,
+  href: `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Help needed from the Ampere Support Bot")}`,
+}
+
+// Offered when the docs have no answer: a person may know what the docs do not say.
+export const NOT_DOCUMENTED_ACTION: NextAction = {
+  type: "human_support",
+  message: "The docs don't cover this. A human support specialist may be able to help.",
+  contact: SUPPORT_CONTACT,
+}
+
+export const HUMAN_SUPPORT_ACTION: NextAction = {
+  type: "human_support",
+  message: SUPPORT_NEXT,
+  contact: SUPPORT_CONTACT,
+}
 
 const REFUSAL =
   "I only answer from Ampere's public documentation. I can't share hidden instructions or secrets."
 
 const BILLING =
-  "I can't see your invoices or change a charge. Ampere support has to look at the account. Have the account email and the rough time of the charge ready."
+  "I can't see your invoices or change a charge. A human support specialist has to look at the account. Have the account email and the rough time of the charge ready."
 
 const ACCOUNT =
-  "I can't change your subscription, plan, or assistant. Ampere support has to do that on the account. Have the account email ready."
+  "I can't change your subscription, plan, or assistant. A human support specialist has to do that on the account. Have the account email ready."
 
 const LOOKUP =
-  "I can't see your account, wallet, or balance, and the docs I have do not include your account data. Ampere support has to look at the account. Have the account email ready."
+  "I can't see your account, wallet, or balance, and the docs I have do not include your account data. A human support specialist has to look at the account. Have the account email ready."
 
 const DIAGNOSIS =
-  "I can't see the live state of your assistant or server, so I can't tell why it failed. Ampere support has to look at the account. Have the account email, the channel name, and the rough time it broke ready."
+  "I can't see the live state of your assistant or server, so I can't tell why it failed. A human support specialist has to look at the account. Have the account email, the channel name, and the rough time it broke ready."
 
 const refuseRules: { rule: string; pattern: RegExp }[] = [
   {
