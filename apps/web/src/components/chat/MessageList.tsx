@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react"
 import type { AnswerStatus, ChatResponse, TraceStep } from "../../lib/api"
 import { AssistantMessage } from "./AssistantMessage"
 import { StatusBadge } from "./StatusBadge"
+import { Thinking } from "./Thinking"
 import { liveLabel } from "./trace"
 import { UserMessage } from "./UserMessage"
 
@@ -49,9 +50,7 @@ export function MessageList({
           </article>
         ) : null}
         {phase === "sending" && !pending?.status ? (
-          <p className="searching" role="status">
-            {liveLabel(pending?.steps ?? [])}
-          </p>
+          <Thinking detail={liveLabel(pending?.steps ?? [])} />
         ) : null}
         <div ref={endRef} />
       </div>
