@@ -1,15 +1,12 @@
-# api
+# Ampere Support API
 
-To install dependencies:
+Express server for the documentation-grounded support assistant.
 
 ```bash
 bun install
+bun run dev
 ```
 
-To run:
+`GET http://localhost:4000/api/v1/health` returns `{ "ok": true }` when the process is up.
 
-```bash
-bun run index.ts
-```
-
-This project was created using `bun init` in bun v1.3.5. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.
+Copy `../../.env.example` to `../../.env` before starting the database-backed routes.
