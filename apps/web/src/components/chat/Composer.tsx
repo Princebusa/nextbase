@@ -33,7 +33,7 @@ export function Composer({
         id={fieldId}
         rows={placement === "hero" ? 3 : 2}
         value={value}
-        placeholder="Ask anything"
+        placeholder={placement === "hero" ? "Type your question here" : "Ask a follow-up question"}
         disabled={disabled}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {

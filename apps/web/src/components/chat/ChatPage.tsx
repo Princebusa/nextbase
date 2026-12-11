@@ -123,9 +123,11 @@ export function ChatPage() {
         {isEmpty ? (
           <div className="welcome-scroll">
             <div className="welcome">
-              <h1>Hello</h1>
-              <p className="welcome-lead">Ask from the Ampere docs.</p>
-              <p className="welcome-note">If a page does not say it, you will see that here.</p>
+              <h1>What can I help you with?</h1>
+              <p className="welcome-lead">
+                Ask about setting up or running your Ampere assistant. Answers come from the official Ampere docs, with
+                links to the pages they came from.
+              </p>
               <Composer
                 placement="hero"
                 value={draft}
