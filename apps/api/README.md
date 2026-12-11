@@ -20,8 +20,8 @@ bun run dev
 |---|---|
 | `bun run dev` | API on port 4000 |
 | `bun run ingest` | Fetch `llms-full.txt`, chunk it, embed it |
-| `bun run db:deploy` | Apply the Postgres transcript migration |
-| `bun test src` | Policy, citation, and harness tests |
+| `bun run db:deploy` | Apply the Postgres migrations (transcript, conversation memory) |
+| `bun test src` | Guardrail, router, memory, context, and harness tests |
 | `bun run typecheck` | `tsc --noEmit` |
 
 `GET /api/v1/health` returns `database: "up"` or HTTP 503.

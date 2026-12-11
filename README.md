@@ -1,6 +1,6 @@
 # Ampere Support AI
 
-Documentation-grounded support assistant for [Ampere](https://docs.ampere.sh/docs). The React app will call this API. The API runs a bounded support harness: policy, retrieval, draft, and a citation check. The model does not set the public status.
+Documentation-grounded support assistant for [Ampere](https://docs.ampere.sh/docs). The React app calls this API. The API runs a layered support agent: guardrails, router, memory, context, and a bounded harness with a citation check. The model does not set the public status.
 
 ## What is running today
 
@@ -73,6 +73,17 @@ bun evals/run-evals.ts
 
 ## Harness
 
-Each turn is a run with a fixed state machine. Policy can stop the turn before any model call. Retrieval is a tool the machine calls, at most twice. The draft may only quote the evidence pack. A quote that is not in the cited chunk is dropped. If none remain, the turn is `refused`.
+Each turn is a run with a fixed state machine, built from layers under `apps/api/src/agent`:
+
+| Layer | Job |
+|---|---|
+| `guardrails/` | Input: refuse injection, escalate wallet, billing, and account requests, remove secrets. Output: verified quotes, grounded figures and links, no claimed account actions. |
+| `router/` | Sends chat about the chat, small talk, and off-topic requests away from the docs. |
+| `memory/` | Remembers the user's channel, key mode, and past questions per conversation. |
+| `context/` | Builds every prompt under a token budget and reports what it dropped. |
+| `harness/` | The bounded state machine and its steps. Code owns transitions and budgets. |
+| `tools/` | `search_docs` and `expand_section`. |
+
+Only the docs path calls the model. See [docs/DESIGN.md](docs/DESIGN.md) for the turn diagram, the guardrail table, and the budgets.
 
 Score floors start at `0.30` and `0.72` in `.env.example`. Change them after you look at real retrieval scores.
