@@ -62,6 +62,29 @@ describe("support harness", () => {
     expect(drafted).toBe(true)
   })
 
+  test("reports each step as it happens, in the same order as the final trace", async () => {
+    const seen: string[] = []
+    const harness = deps({
+      search: async () => [telegram],
+      completeJson: async () => ({
+        text: "Create a bot with @BotFather, then paste the token into Channels > Telegram.",
+        proposedStatus: "answered" as const,
+        quotes: [
+          {
+            chunkId: telegram.chunkId,
+            quote: "Create a bot with @BotFather, copy the token, paste it into Channels > Telegram, verify and save.",
+          },
+        ],
+      }),
+    })
+
+    const result = await runHarness({ message: "How do I connect Telegram?", history: [] }, harness, (event) =>
+      seen.push(event.step),
+    )
+    expect(seen.length).toBeGreaterThan(3)
+    expect(seen).toEqual(result.steps.map((step) => step.step))
+  })
+
   test("escalates a billing dispute before search", async () => {
     let embeds = 0
     const result = await runHarness(

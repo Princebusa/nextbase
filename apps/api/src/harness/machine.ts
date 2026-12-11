@@ -116,6 +116,7 @@ function failureResult(
 export async function runHarness(
   input: { message: string; history: HistoryMessage[] },
   deps: HarnessDeps,
+  onStep?: (event: TraceEvent) => void,
 ): Promise<HarnessResult> {
   const started = deps.now()
   const steps: TraceEvent[] = []
@@ -124,6 +125,7 @@ export async function runHarness(
 
   const push = (event: TraceEvent) => {
     steps.push(event)
+    onStep?.(event)
   }
 
   const remaining = () => Math.max(1, limits.turnTimeoutMs - (deps.now() - started))

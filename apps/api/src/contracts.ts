@@ -3,6 +3,7 @@ import { z } from "zod"
 export const chatRequestSchema = z.object({
   conversationId: z.string().trim().min(1).optional(),
   message: z.string().trim().min(1).max(2000),
+  stream: z.boolean().optional(),
 })
 
 const sourceSchema = z.object({
