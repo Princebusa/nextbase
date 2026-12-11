@@ -186,7 +186,7 @@ export async function runHarness(
           error instanceof ModelOutputError ||
           error instanceof DependencyError
         ) {
-          if (error instanceof DependencyError && !config.openaiApiKey) throw error
+          if (error instanceof DependencyError && !config.groqApiKey) throw error
           query = input.message
           push({ step: "rewrite", outcome: "skipped" })
         } else {

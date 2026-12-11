@@ -44,8 +44,14 @@ export const config = {
   port: integer("PORT", 4000),
   webOrigin: text("WEB_ORIGIN", "http://localhost:3000"),
   databaseUrl: text("DATABASE_URL"),
-  openaiApiKey: text("OPENAI_API_KEY"),
-  chatModel: text("OPENAI_MODEL", "gpt-4o-mini"),
+  groqApiKey: text("GROQ_API_KEY"),
+  groqBaseUrl: text("GROQ_BASE_URL", "https://api.groq.com/openai/v1"),
+  chatModel: text("CHAT_MODEL", "openai/gpt-oss-20b"),
+  // Each Groq model has its own free-tier token budget. A 429 moves the call to the next one.
+  chatFallbackModels: text("CHAT_FALLBACK_MODELS", "openai/gpt-oss-120b,qwen/qwen3.8-27b")
+    .split(",")
+    .map((model) => model.trim())
+    .filter(Boolean),
   embeddingModel: text("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2"),
   embeddingDimensions: integer("EMBEDDING_DIMENSIONS", 384),
   qdrantUrl: text("QDRANT_URL", "http://localhost:6333").replace(/^["']|["']$/g, ""),

@@ -3,6 +3,7 @@ import { config } from "../../config.js"
 import { chatRequestSchema, chatResponseSchema } from "../../contracts.js"
 import { appendMessage, conversationExists, createConversation, loadHistory, saveRun } from "../../db/conversations.js"
 import { harnessDeps } from "../../compose.js"
+import { lastChatModel } from "../../llm/adapter.js"
 import { runHarness } from "../../harness/machine.js"
 import { newId } from "../../ids.js"
 import { asyncRoute } from "../async-route.js"
@@ -78,7 +79,7 @@ export function registerChat(app: Express) {
           steps: result.steps,
         },
         meta: {
-          model: config.chatModel,
+          model: result.modelCalls > 0 ? lastChatModel() : config.chatModel,
           modelCalls: result.modelCalls,
           processingTimeMs: Date.now() - started,
         },

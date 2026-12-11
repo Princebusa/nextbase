@@ -45,7 +45,10 @@ export function rewriteUser(message: string, history: HistoryMessage[]): string 
 }
 
 export function judgeUser(query: string, pack: EvidenceItem[]): string {
-  const evidence = pack.map((item) => chunkTag(item, item.content)).join("\n\n")
+  // The judge only decides coverage, so it reads the start of each chunk and skips the outline.
+  const evidence = pack
+    .map((item) => chunkTag({ ...item, toc: undefined }, item.content.slice(0, 700)))
+    .join("\n\n")
   return `Question: ${query}\n\nEvidence pack:\n${evidence}`
 }
 
