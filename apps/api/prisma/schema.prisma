@@ -10,6 +10,7 @@ datasource db {
 model Conversation {
   id        String    @id
   createdAt DateTime  @default(now()) @map("created_at")
+  memory    Json?
   messages  Message[]
 
   @@map("conversations")

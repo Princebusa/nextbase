@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import type { EvidenceItem } from "../../domain.js"
 import type { HarnessDeps } from "./deps.js"
+import { emptyMemory, extractFacts } from "../memory/memory.js"
 import { runHarness } from "./runner.js"
 
 const telegram: EvidenceItem = {
@@ -197,5 +198,34 @@ describe("support harness", () => {
     expect(calls).toBe(2)
     expect(result.stopReason).toBe("unverified_draft")
     expect(result.sources).toEqual([])
+  })
+
+  test("does not ask which channel when memory already knows it", async () => {
+    const memory = emptyMemory()
+    memory.facts = extractFacts("I use Telegram", memory.facts)
+    let searched = ""
+    const result = await runHarness(
+      { message: "How do I connect my bot?", history: [], memory },
+      deps({
+        embed: async (text: string) => {
+          searched = text
+          return [1]
+        },
+        search: async () => [telegram],
+        completeJson: async () => ({
+          text: "Create a bot with @BotFather, then paste the token into Channels > Telegram.",
+          proposedStatus: "answered" as const,
+          quotes: [
+            {
+              chunkId: telegram.chunkId,
+              quote: "Create a bot with @BotFather, copy the token, paste it into Channels > Telegram, verify and save.",
+            },
+          ],
+        }),
+      }),
+    )
+    expect(result.terminal).not.toBe("clarification_needed")
+    expect(searched.toLowerCase()).toContain("telegram")
+    expect(result.steps.some((step) => step.step === "memory")).toBe(true)
   })
 })

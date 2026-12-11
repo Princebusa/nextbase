@@ -47,6 +47,8 @@ export type NextAction = {
 export type TraceStepName =
   | "intake"
   | "policy"
+  | "route"
+  | "memory"
   | "rewrite"
   | "retrieve"
   | "expand_section"

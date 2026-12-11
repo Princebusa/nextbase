@@ -44,7 +44,7 @@ export const chatResponseSchema = z.object({
     ]),
     steps: z.array(
       z.object({
-        step: z.enum(["intake", "policy", "rewrite", "retrieve", "expand_section", "judge", "draft", "verify"]),
+        step: z.enum(["intake", "policy", "route", "memory", "rewrite", "retrieve", "expand_section", "judge", "draft", "verify"]),
         outcome: z.string(),
         detail: traceDetailSchema.optional(),
       }),

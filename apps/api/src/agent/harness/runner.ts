@@ -12,9 +12,11 @@ import type {
 } from "../../domain.js"
 import { DependencyError, ModelOutputError, ModelTimeoutError } from "../../llm/errors.js"
 import { DRAFT_SYSTEM, draftUser, JUDGE_SYSTEM, judgeUser, REWRITE_SYSTEM, rewriteUser } from "../context/prompts.js"
+import { emptyMemory } from "../memory/memory.js"
+import type { ConversationMemory } from "../memory/types.js"
 import type { HarnessDeps } from "./deps.js"
 import { REDACTION_NOTICE, SUPPORT_NEXT, checkInput } from "../guardrails/input.js"
-import { ambiguousConnect, needsRewrite, percentMissing, shouldExpand } from "../router/signals.js"
+import { ambiguousConnect, mentionsConnect, needsRewrite, percentMissing, shouldExpand } from "../router/signals.js"
 import { checkAnswer, type DraftQuote } from "../guardrails/output.js"
 
 const LABELS: Record<AnswerStatus, AnswerLabel> = {
@@ -114,7 +116,7 @@ function failureResult(
 }
 
 export async function runHarness(
-  input: { message: string; history: HistoryMessage[]; redactions?: number },
+  input: { message: string; history: HistoryMessage[]; memory?: ConversationMemory; redactions?: number },
   deps: HarnessDeps,
   onStep?: (event: TraceEvent) => void,
 ): Promise<HarnessResult> {
@@ -201,6 +203,13 @@ export async function runHarness(
       push({ step: "rewrite", outcome: hadUser ? "standalone" : "no_history" })
     }
 
+    const memory = input.memory ?? emptyMemory()
+    const channel = memory.facts.channel
+    if (channel && mentionsConnect(input.message) && !query.toLowerCase().includes(channel)) {
+      query = `${query} ${channel}`
+      push({ step: "memory", outcome: "used_channel", detail: { channel } })
+    }
+
     let retrievals = 0
     const search = async (text: string): Promise<EvidenceItem[]> => {
       ensureTime()
@@ -218,7 +227,7 @@ export async function runHarness(
     }
 
     let pack = await search(query)
-    let assessment = await assess(input.message, query, pack, deps, modelCalls, push, ensureTime, remaining)
+    let assessment = await assess(input.message, query, pack, deps, modelCalls, push, ensureTime, remaining, channel)
     modelCalls = assessment.modelCalls
 
     if (
@@ -228,7 +237,7 @@ export async function runHarness(
     ) {
       const second = await search(assessment.refinedQuery)
       if ((second[0]?.score ?? 0) > (pack[0]?.score ?? 0)) pack = second
-      assessment = await assess(input.message, query, pack, deps, modelCalls, push, ensureTime, remaining)
+      assessment = await assess(input.message, query, pack, deps, modelCalls, push, ensureTime, remaining, channel)
       modelCalls = assessment.modelCalls
     }
 
@@ -360,8 +369,9 @@ async function assess(
   push: (event: TraceEvent) => void,
   ensureTime: () => void,
   remaining: () => number,
+  knownChannel: string | null,
 ): Promise<Assessment> {
-  if (ambiguousConnect(message)) {
+  if (ambiguousConnect(message, knownChannel)) {
     push({ step: "judge", outcome: "ambiguous_by_rule" })
     return { verdict: "ambiguous", missing: null, refinedQuery: null, modelCalls }
   }

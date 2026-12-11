@@ -7,9 +7,15 @@ export function needsRewrite(message: string, history: HistoryMessage[]): boolea
   return /\b(it|that|this|those|them|the token|the same)\b/i.test(message)
 }
 
-export function ambiguousConnect(message: string): boolean {
-  if (/\b(telegram|discord|whatsapp|slack)\b/i.test(message)) return false
+export function mentionsConnect(message: string): boolean {
   return /\bconnect\b/i.test(message) && /\b(bot|channel|assistant)\b/i.test(message)
+}
+
+// "Connect my bot" with no channel is ambiguous, unless the user already told us the channel earlier in the chat.
+export function ambiguousConnect(message: string, knownChannel: string | null = null): boolean {
+  if (knownChannel) return false
+  if (/\b(telegram|discord|whatsapp|slack)\b/i.test(message)) return false
+  return mentionsConnect(message)
 }
 
 export function percentMissing(message: string, pack: EvidenceItem[]): boolean {

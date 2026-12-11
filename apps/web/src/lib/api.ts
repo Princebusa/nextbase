@@ -6,7 +6,17 @@ export type AnswerStatus =
   | "clarification_needed"
 
 export type TraceStep = {
-  step: "intake" | "policy" | "rewrite" | "retrieve" | "expand_section" | "judge" | "draft" | "verify"
+  step:
+    | "intake"
+    | "policy"
+    | "route"
+    | "memory"
+    | "rewrite"
+    | "retrieve"
+    | "expand_section"
+    | "judge"
+    | "draft"
+    | "verify"
   outcome: string
   detail?: Record<string, string | number | boolean | null>
 }

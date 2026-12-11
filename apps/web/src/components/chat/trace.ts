@@ -13,7 +13,10 @@ function describeStep(step: TraceStep): string {
     case "policy":
       if (step.outcome === "escalate") return "Stopped before search. This needs a person"
       if (step.outcome === "refuse") return "Stopped before search"
+      if (step.outcome === "redacted") return "Removed a key or token from your message"
       return "Allowed the question"
+    case "memory":
+      return step.outcome === "used_channel" ? `Remembered you use ${String(step.detail?.channel ?? "that channel")}` : ""
     case "rewrite":
       if (step.outcome === "rewritten") return "Used earlier messages for the search"
       if (step.outcome === "skipped") return "Searched with your words"
@@ -28,7 +31,8 @@ function describeStep(step: TraceStep): string {
     case "draft":
       return step.outcome === "repair" ? "Rewrote the answer so the quote would match" : "Wrote the answer from those passages"
     case "verify":
-      return step.outcome === "bound" ? "Verified the quote" : "Could not tie the answer to a quote"
+      if (step.outcome === "bound") return "Verified the quote, figures, and links"
+      return "Rejected the draft and checked it again"
     default:
       return ""
   }

@@ -2,11 +2,10 @@ import type { Express, Response } from "express"
 import { config } from "../../config.js"
 import { chatRequestSchema, chatResponseSchema } from "../../contracts.js"
 import { appendMessage, conversationExists, createConversation, loadHistory, saveRun } from "../../db/conversations.js"
-import { harnessDeps } from "../../compose.js"
+import { agent } from "../../compose.js"
 import { redactSecrets } from "../../agent/guardrails/input.js"
 import type { TraceEvent } from "../../domain.js"
 import { lastChatModel } from "../../llm/adapter.js"
-import { runHarness } from "../../agent/harness/runner.js"
 import { newId } from "../../ids.js"
 import { asyncRoute } from "../async-route.js"
 import { errorBody, HttpError } from "../errors.js"
@@ -31,7 +30,13 @@ async function runTurn(
   const safe = redactSecrets(message)
   await appendMessage({ conversationId, role: "user", content: safe.text })
 
-  const result = await runHarness({ message: safe.text, history, redactions: safe.count }, harnessDeps, onStep)
+  const result = await agent.respond({
+    conversationId,
+    message: safe.text,
+    history,
+    redactions: safe.count,
+    onStep,
+  })
   const runId = newId("run")
   await saveRun({
     id: runId,
