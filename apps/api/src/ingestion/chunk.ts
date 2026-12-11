@@ -3,25 +3,57 @@ import { stripComponents, type DocPage } from "./parse.js"
 
 export type TextChunk = {
   section: string
+  anchor: string
   content: string
+  embedText: string
+  toc: string[]
 }
 
-function splitSections(markdown: string): { heading: string; body: string }[] {
+type TocEntry = {
+  heading: string
+  anchor: string
+}
+
+function parseHeading(raw: string): TocEntry | null {
+  const withAnchor = raw.match(/^(.*?)\s*\[#([^\]]+)\]\s*$/)
+  const heading = (withAnchor?.[1] ?? raw).trim()
+  const anchor = (withAnchor?.[2] ?? slugHeading(heading)).trim()
+  if (!heading || !anchor) return null
+  return { heading, anchor }
+}
+
+function slugHeading(heading: string): string {
+  return heading
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+}
+
+export function tableOfContents(markdown: string): TocEntry[] {
+  const entries: TocEntry[] = []
+  for (const match of stripComponents(markdown).matchAll(/^##\s+(.+)$/gm)) {
+    const entry = parseHeading(match[1] ?? "")
+    if (entry) entries.push(entry)
+  }
+  return entries
+}
+
+function splitSections(markdown: string): { heading: string; anchor: string; body: string }[] {
   const matches = [...markdown.matchAll(/^##\s+(.+)$/gm)]
   if (matches.length === 0) {
     const body = markdown.trim()
-    return body ? [{ heading: "Overview", body }] : []
+    return body ? [{ heading: "Overview", anchor: "overview", body }] : []
   }
 
   return matches.flatMap((match, index) => {
-    const rawHeading = match[1]?.replace(/\s*\[#[^\]]+\]\s*$/, "").trim()
-    if (!rawHeading || match.index === undefined) return []
+    const entry = parseHeading(match[1] ?? "")
+    if (!entry || match.index === undefined) return []
     const start = match.index + match[0].length
     const next = matches[index + 1]
     const end = next?.index ?? markdown.length
     const body = markdown.slice(start, end).trim()
     if (!body) return []
-    return [{ heading: rawHeading, body }]
+    return [{ heading: entry.heading, anchor: entry.anchor, body }]
   })
 }
 
@@ -64,20 +96,32 @@ function splitLong(body: string, target: number, overlap: number): string[] {
 }
 
 export function chunkPage(page: DocPage, targetChars: number, overlapChars: number): TextChunk[] {
-  const sections = splitSections(stripComponents(page.markdown))
+  const markdown = stripComponents(page.markdown)
+  const toc = tableOfContents(markdown)
+  const outline =
+    toc.length > 0 ? `Table of contents:\n${toc.map((entry) => `- ${entry.heading}`).join("\n")}\n\n` : ""
+  const sections = splitSections(markdown)
   const chunks: TextChunk[] = []
   for (const section of sections) {
     const header = `# ${page.title}\n## ${section.heading}\n\n`
     const pieces = splitLong(section.body, Math.max(targetChars - header.length, 400), overlapChars)
     for (const piece of pieces) {
-      chunks.push({ section: section.heading, content: `${header}${piece}`.trim() })
+      const content = `${header}${piece}`.trim()
+      const embedText = `# ${page.title}\n${outline}## ${section.heading}\n\n${piece}`.trim()
+      chunks.push({
+        section: section.heading,
+        anchor: section.anchor,
+        content,
+        embedText,
+        toc: toc.map((entry) => entry.heading),
+      })
     }
   }
   return chunks
 }
 
-export function hashContent(documentId: string, section: string, content: string): string {
-  return createHash("sha256").update(`${documentId}\n${section}\n${content}`).digest("hex")
+export function hashContent(documentId: string, section: string, content: string, toc: string[]): string {
+  return createHash("sha256").update(`${documentId}\n${section}\n${toc.join("\n")}\n${content}`).digest("hex")
 }
 
 export function chunkIdFromHash(hash: string): string {

@@ -83,49 +83,7 @@ export function createModelAdapter() {
     throw new DependencyError("The model provider is unavailable.")
   }
 
-  async function embedMany(texts: string[]): Promise<number[][]> {
-    if (texts.length === 0) return []
-    const openai = requireClient()
-    let lastError: unknown
-
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try {
-        const response = await openai.embeddings.create(
-          { model: config.embeddingModel, input: texts },
-          { signal: AbortSignal.timeout(config.harness.turnTimeoutMs) },
-        )
-        const vectors = response.data
-          .slice()
-          .sort((a, b) => a.index - b.index)
-          .map((item) => item.embedding)
-        if (vectors.length !== texts.length) throw new DependencyError("The embedding response was incomplete.")
-        for (const vector of vectors) {
-          if (vector.length !== config.embeddingDimensions) {
-            throw new DependencyError("The embedding dimensions do not match the database.")
-          }
-        }
-        return vectors
-      } catch (error) {
-        if (error instanceof DependencyError) throw error
-        lastError = error
-        if (attempt === 0 && (isTimeout(error) || isRetryable(error))) continue
-        break
-      }
-    }
-
-    if (isTimeout(lastError)) throw new DependencyError("The embedding service timed out.")
-    throw new DependencyError("The embedding service is unavailable.")
-  }
-
-  return {
-    completeJson,
-    embedMany,
-    async embed(text: string): Promise<number[]> {
-      const [vector] = await embedMany([text])
-      if (!vector) throw new DependencyError("The embedding service returned no vector.")
-      return vector
-    },
-  }
+  return { completeJson }
 }
 
 export type ModelAdapter = ReturnType<typeof createModelAdapter>

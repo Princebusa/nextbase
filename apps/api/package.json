@@ -8,11 +8,13 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "bun test src",
     "ingest": "bun src/ingestion/cli.ts",
-    "db:generate": "prisma generate",
-    "db:deploy": "prisma migrate deploy"
+    "db:generate": "bun --env-file=../../.env x prisma generate",
+    "db:deploy": "bun --env-file=../../.env x prisma migrate deploy"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "@prisma/client": "6",
+    "@qdrant/js-client-rest": "^1.20.0",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "4",

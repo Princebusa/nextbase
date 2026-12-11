@@ -46,8 +46,11 @@ export const config = {
   databaseUrl: text("DATABASE_URL"),
   openaiApiKey: text("OPENAI_API_KEY"),
   chatModel: text("OPENAI_MODEL", "gpt-4o-mini"),
-  embeddingModel: text("OPENAI_EMBEDDING_MODEL", "text-embedding-3-small"),
-  embeddingDimensions: integer("OPENAI_EMBEDDING_DIMENSIONS", 1536),
+  embeddingModel: text("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2"),
+  embeddingDimensions: integer("EMBEDDING_DIMENSIONS", 384),
+  qdrantUrl: text("QDRANT_URL", "http://localhost:6333").replace(/^["']|["']$/g, ""),
+  qdrantApiKey: text("QDRANT_API_KEY"),
+  qdrantCollection: text("QDRANT_COLLECTION", "ampere_docs"),
   harness: {
     maxSteps: integer("HARNESS_MAX_STEPS", 12),
     maxRetrievals: integer("HARNESS_MAX_RETRIEVALS", 2),

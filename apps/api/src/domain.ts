@@ -12,6 +12,7 @@ export type EvidenceItem = {
   content: string
   score: number
   ordinal: number
+  toc?: string[]
 }
 
 export type AnswerStatus =

@@ -3,6 +3,7 @@ import express, { type ErrorRequestHandler } from "express"
 import { ZodError } from "zod"
 import { config } from "../config.js"
 import { prisma } from "../db/client.js"
+import { pingQdrant } from "../db/qdrant.js"
 import { asyncRoute } from "./async-route.js"
 import { errorBody, HttpError } from "./errors.js"
 import { registerAdmin } from "./routes/admin.js"
@@ -45,10 +46,17 @@ export function createApp() {
     asyncRoute(async (_req, res) => {
       try {
         await prisma.$queryRaw`SELECT 1`
-        res.json({ ok: true, service: "ampere-support-api", database: "up" })
       } catch {
         res.status(503).json(errorBody("dependency_down", "The database is unavailable."))
+        return
       }
+      try {
+        await pingQdrant()
+      } catch {
+        res.status(503).json(errorBody("dependency_down", "The vector store is unavailable."))
+        return
+      }
+      res.json({ ok: true, service: "ampere-support-api", database: "up", vectors: "up" })
     }),
   )
 

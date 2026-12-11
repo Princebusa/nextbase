@@ -45,22 +45,3 @@ model Run {
   @@index([conversationId])
   @@map("runs")
 }
-
-/// Documentation chunks. The embedding column is written with raw SQL
-/// because Prisma cannot bind a pgvector value through the normal client.
-model Chunk {
-  id          String                       @id
-  documentId  String                       @map("document_id")
-  title       String
-  section     String
-  content     String
-  sourceUrl   String                       @map("source_url")
-  contentHash String                       @unique @map("content_hash")
-  ordinal     Int
-  embedding   Unsupported("vector(1536)")?
-  updatedAt   DateTime                     @updatedAt @map("updated_at")
-  createdAt   DateTime                     @default(now()) @map("created_at")
-
-  @@index([documentId])
-  @@map("chunks")
-}

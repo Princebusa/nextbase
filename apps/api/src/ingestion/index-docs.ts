@@ -1,11 +1,9 @@
 import { config } from "../config.js"
-import { deleteStaleChunks, listContentHashes, listDocumentIds, upsertChunk } from "../db/chunks.js"
+import { deleteStaleChunks, listDocumentIds, upsertChunks } from "../db/qdrant.js"
+import { embedTexts } from "../embed/minilm.js"
 import { DependencyError } from "../llm/errors.js"
-import { createModelAdapter } from "../llm/adapter.js"
 import { chunkIdFromHash, chunkPage, hashContent } from "./chunk.js"
 import { documentIdFromPath, sourceUrlFor, splitPages } from "./parse.js"
-
-const adapter = createModelAdapter()
 
 export async function ingestDocumentation(): Promise<{
   documents: number
@@ -30,36 +28,41 @@ export async function ingestDocumentation(): Promise<{
   for (const page of pages) {
     const documentId = documentIdFromPath(page.path)
     seen.add(documentId)
+    const sourceUrl = sourceUrlFor(config.docs.siteOrigin, page.path)
     const pieces = chunkPage(page, targetChars, overlapChars).map((piece, ordinal) => {
-      const contentHash = hashContent(documentId, piece.section, piece.content)
+      const contentHash = hashContent(documentId, piece.section, piece.content, piece.toc)
       return {
         ...piece,
         ordinal,
         contentHash,
         id: chunkIdFromHash(contentHash),
-        sourceUrl: sourceUrlFor(config.docs.siteOrigin, page.path),
+        sourceUrl: piece.anchor ? `${sourceUrl}#${piece.anchor}` : sourceUrl,
       }
     })
-    const existing = await listContentHashes(documentId)
-    const missing = pieces.filter((piece) => !existing.has(piece.contentHash))
-    const vectors = await embedInBatches(missing.map((piece) => piece.content))
-    const vectorByHash = new Map(missing.map((piece, index) => [piece.contentHash, vectors[index]]))
-
-    for (const piece of pieces) {
-      const embedding = vectorByHash.get(piece.contentHash) ?? null
-      if (embedding) embedded += 1
-      await upsertChunk({
-        id: piece.id,
-        documentId,
-        title: page.title,
-        section: piece.section,
-        content: piece.content,
-        sourceUrl: piece.sourceUrl,
-        contentHash: piece.contentHash,
-        ordinal: piece.ordinal,
-        embedding,
-      })
+    const vectors = await embedInBatches(pieces.map((piece) => piece.embedText))
+    if (vectors.length !== pieces.length) {
+      throw new DependencyError("The embedding response was incomplete.")
     }
+    await upsertChunks(
+      pieces.map((piece, index) => {
+        const embedding = vectors[index]
+        if (!embedding) throw new DependencyError("The embedding response was incomplete.")
+        embedded += 1
+        return {
+          id: piece.id,
+          documentId,
+          title: page.title,
+          section: piece.section,
+          anchor: piece.anchor,
+          content: piece.content,
+          sourceUrl: piece.sourceUrl,
+          contentHash: piece.contentHash,
+          ordinal: piece.ordinal,
+          toc: piece.toc,
+          embedding,
+        }
+      }),
+    )
 
     chunks += pieces.length
     await deleteStaleChunks(
@@ -77,10 +80,9 @@ export async function ingestDocumentation(): Promise<{
 
 async function embedInBatches(texts: string[]): Promise<number[][]> {
   const vectors: number[][] = []
-  const size = 16
+  const size = 8
   for (let index = 0; index < texts.length; index += size) {
-    const batch = texts.slice(index, index + size)
-    vectors.push(...(await adapter.embedMany(batch)))
+    vectors.push(...(await embedTexts(texts.slice(index, index + size))))
   }
   return vectors
 }
