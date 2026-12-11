@@ -188,15 +188,26 @@ body {
   text-align: left;
 }
 
-.composer-hero {
+.composer-beam.composer-beam {
+  display: block;
+  width: 100%;
+}
+
+.composer-beam-hero.composer-beam-hero {
   margin: 20px auto 0;
   max-width: 760px;
+}
+
+.composer-beam-dock.composer-beam-dock {
+  margin: 0 auto 16px;
+  width: min(760px, calc(100% - 32px));
+}
+
+.composer-hero {
   padding: 16px 16px 12px;
 }
 
 .composer-dock {
-  margin: 0 auto 16px;
-  width: min(760px, calc(100% - 32px));
   padding: 10px 12px 10px 16px;
 }
 
