@@ -5,7 +5,7 @@ import { appendMessage, conversationExists, createConversation, loadHistory, sav
 import { harnessDeps } from "../../compose.js"
 import type { TraceEvent } from "../../domain.js"
 import { lastChatModel } from "../../llm/adapter.js"
-import { runHarness } from "../../harness/machine.js"
+import { runHarness } from "../../agent/harness/runner.js"
 import { newId } from "../../ids.js"
 import { asyncRoute } from "../async-route.js"
 import { errorBody, HttpError } from "../errors.js"

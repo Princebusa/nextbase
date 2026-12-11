@@ -1,4 +1,4 @@
-import type { EvidenceItem, SourceCitation } from "../domain.js"
+import type { EvidenceItem, SourceCitation } from "../../domain.js"
 
 export type DraftQuote = { chunkId: string; quote: string }
 

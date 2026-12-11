@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
-import type { EvidenceItem } from "../domain.js"
-import { verifyQuotes } from "./verify.js"
+import type { EvidenceItem } from "../../domain.js"
+import { verifyQuotes } from "./output.js"
 
 const chunk: EvidenceItem = {
   chunkId: "chk_telegram",

@@ -1,4 +1,4 @@
-import type { EvidenceItem } from "../domain.js"
+import type { EvidenceItem } from "../../domain.js"
 
 export type CompleteJson = <T>(args: {
   system: string

@@ -1,6 +1,6 @@
 import { expandSection, searchChunks } from "./db/qdrant.js"
 import { embedText } from "./embed/minilm.js"
-import type { HarnessDeps } from "./harness/deps.js"
+import type { HarnessDeps } from "./agent/harness/deps.js"
 import { createModelAdapter } from "./llm/adapter.js"
 
 const adapter = createModelAdapter()

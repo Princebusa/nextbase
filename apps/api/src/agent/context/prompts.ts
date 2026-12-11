@@ -1,4 +1,4 @@
-import type { EvidenceItem, HistoryMessage } from "../domain.js"
+import type { EvidenceItem, HistoryMessage } from "../../domain.js"
 
 export const REWRITE_SYSTEM = `Rewrite the latest user message into a standalone search query.
 Return JSON: {"query": string}

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
-import type { EvidenceItem } from "../domain.js"
+import type { EvidenceItem } from "../../domain.js"
 import type { HarnessDeps } from "./deps.js"
-import { runHarness } from "./machine.js"
+import { runHarness } from "./runner.js"
 
 const telegram: EvidenceItem = {
   chunkId: "chk_telegram",

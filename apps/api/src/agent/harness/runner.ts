@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { config } from "../config.js"
+import { config } from "../../config.js"
 import type {
   AnswerLabel,
   AnswerStatus,
@@ -9,13 +9,13 @@ import type {
   SourceCitation,
   StopReason,
   TraceEvent,
-} from "../domain.js"
-import { DependencyError, ModelOutputError, ModelTimeoutError } from "../llm/errors.js"
-import { DRAFT_SYSTEM, draftUser, JUDGE_SYSTEM, judgeUser, REWRITE_SYSTEM, rewriteUser } from "../llm/prompts.js"
+} from "../../domain.js"
+import { DependencyError, ModelOutputError, ModelTimeoutError } from "../../llm/errors.js"
+import { DRAFT_SYSTEM, draftUser, JUDGE_SYSTEM, judgeUser, REWRITE_SYSTEM, rewriteUser } from "../context/prompts.js"
 import type { HarnessDeps } from "./deps.js"
-import { SUPPORT_NEXT, decidePolicy } from "./policy.js"
-import { ambiguousConnect, needsRewrite, percentMissing, shouldExpand } from "./signals.js"
-import { verifyQuotes, type DraftQuote } from "./verify.js"
+import { SUPPORT_NEXT, decidePolicy } from "../guardrails/input.js"
+import { ambiguousConnect, needsRewrite, percentMissing, shouldExpand } from "../router/signals.js"
+import { verifyQuotes, type DraftQuote } from "../guardrails/output.js"
 
 const LABELS: Record<AnswerStatus, AnswerLabel> = {
   answered: "Supported",

@@ -1,4 +1,4 @@
-import type { EvidenceItem, HistoryMessage } from "../domain.js"
+import type { EvidenceItem, HistoryMessage } from "../../domain.js"
 
 export function needsRewrite(message: string, history: HistoryMessage[]): boolean {
   const priorUsers = history.filter((turn) => turn.role === "user")

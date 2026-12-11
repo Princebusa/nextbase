@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { decidePolicy } from "./policy.js"
+import { decidePolicy } from "./input.js"
 
 describe("policy gate", () => {
   test("lets documented how-to questions through", () => {
