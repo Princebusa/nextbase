@@ -1,6 +1,6 @@
 # Ampere Support API
 
-Express server for the documentation-grounded support assistant. Bun runs the TypeScript. The browser never sees `OPENAI_API_KEY`.
+Express server for the documentation-grounded support assistant. Bun runs the TypeScript. Chat calls Groq (`openai/gpt-oss-20b`). Doc embeddings are local `sentence-transformers/all-MiniLM-L6-v2` vectors in Qdrant. The browser never sees the chat key.
 
 ## Commands
 
@@ -20,7 +20,7 @@ bun run dev
 |---|---|
 | `bun run dev` | API on port 4000 |
 | `bun run ingest` | Fetch `llms-full.txt`, chunk it, embed it |
-| `bun run db:deploy` | Apply the Postgres + pgvector migration |
+| `bun run db:deploy` | Apply the Postgres transcript migration |
 | `bun test src` | Policy, citation, and harness tests |
 | `bun run typecheck` | `tsc --noEmit` |
 

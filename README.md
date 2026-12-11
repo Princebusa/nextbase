@@ -8,13 +8,13 @@ The Express API in `apps/api`, and the React chat in `apps/web`. The browser cal
 
 ## Setup
 
-Requirements: Bun, Docker, an OpenAI API key.
+Requirements: Bun, Docker, and a Groq API key for chat. Embeddings run locally.
 
 ```bash
 cp .env.example .env
 ```
 
-Put your key in `OPENAI_API_KEY`. Leave `INGEST_TOKEN` empty unless you want `POST /api/v1/admin/ingest`.
+Chat uses Groq's `openai/gpt-oss-20b` at `https://api.groq.com/openai/v1`. Put your key in `GROQ_API_KEY`. Each Groq model has its own free token budget, so a rate-limited call moves to the next model in `CHAT_FALLBACK_MODELS`. Doc search uses `sentence-transformers/all-MiniLM-L6-v2` (384 dimensions) and stores the vectors in Qdrant. Use `docker compose up -d` for a local Qdrant, or set `QDRANT_URL` and `QDRANT_API_KEY` for Qdrant Cloud. Each chunk is embedded with that page's table of contents, and the answer cites the page section. Leave `INGEST_TOKEN` empty unless you want `POST /api/v1/admin/ingest`.
 
 ```bash
 docker compose up -d
@@ -35,7 +35,7 @@ bun run dev
 
 Open `http://localhost:3000`. Ask a question there. The answer shows a status, and "What I used" lists the harness steps. Sources stay collapsed until you open them.
 
-`GET /api/v1/health` returns `database: "up"` when Postgres is reachable.
+`GET /api/v1/health` returns `database: "up"` when Postgres is reachable and `vectors: "up"` when Qdrant is reachable. Postgres keeps the transcript. Qdrant keeps the doc chunks.
 
 ## Ask one question
 
