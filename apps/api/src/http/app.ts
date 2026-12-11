@@ -2,6 +2,8 @@ import cors from "cors"
 import express, { type ErrorRequestHandler } from "express"
 import { ZodError } from "zod"
 import { config } from "../config.js"
+import { prisma } from "../db/client.js"
+import { asyncRoute } from "./async-route.js"
 import { errorBody, HttpError } from "./errors.js"
 
 const onError: ErrorRequestHandler = (err, _req, res, _next) => {
@@ -30,9 +32,17 @@ export function createApp() {
   app.use(cors({ origin: config.webOrigin }))
   app.use(express.json({ limit: "32kb" }))
 
-  app.get("/api/v1/health", (_req, res) => {
-    res.json({ ok: true, service: "ampere-support-api" })
-  })
+  app.get(
+    "/api/v1/health",
+    asyncRoute(async (_req, res) => {
+      try {
+        await prisma.$queryRaw`SELECT 1`
+        res.json({ ok: true, service: "ampere-support-api", database: "up" })
+      } catch {
+        res.status(503).json(errorBody("dependency_down", "The database is unavailable."))
+      }
+    }),
+  )
 
   app.use(onError)
   return app
