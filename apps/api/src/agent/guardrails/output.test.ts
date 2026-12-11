@@ -57,6 +57,17 @@ describe("answer checks", () => {
     expect(result.errors.join(" ")).toContain("account")
   })
 
+  test("one bad quote does not sink an answer that still has a verified one", () => {
+    const result = checkAnswer({
+      ...base,
+      quotes: [quote, { chunkId: chunk.chunkId, quote: "this sentence is not in the passage at all" }],
+      text: "Copy the bot token and paste it into Channels > Telegram.",
+    })
+    expect(result.errors).toEqual([])
+    expect(result.sources).toHaveLength(1)
+    expect(result.droppedQuotes).toBe(1)
+  })
+
   test("needs at least one verified quote", () => {
     const result = checkAnswer({ ...base, quotes: [], text: "Paste the token." })
     expect(result.errors.length).toBeGreaterThan(0)

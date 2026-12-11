@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import type { EvidenceItem } from "../../domain.js"
 import type { HarnessDeps } from "./deps.js"
-import { emptyMemory, extractFacts } from "../memory/memory.js"
+import { emptyMemory, extractFacts, recordTurn } from "../memory/memory.js"
 import { runHarness } from "./runner.js"
 
 const telegram: EvidenceItem = {
@@ -227,5 +227,98 @@ describe("support harness", () => {
     expect(result.terminal).not.toBe("clarification_needed")
     expect(searched.toLowerCase()).toContain("telegram")
     expect(result.steps.some((step) => step.step === "memory")).toBe(true)
+  })
+
+  test("answers a question about the chat from memory, with no search and no model call", async () => {
+    let touched = false
+    const memory = recordTurn(emptyMemory(), {
+      question: "How do I connect Telegram?",
+      status: "answered",
+      sources: [{ chunkId: "c", title: "Telegram", section: "Setup", url: "https://docs.ampere.sh/x", quote: "x".repeat(20) }],
+    })
+    const result = await runHarness(
+      { message: "do you have context about my past question?", history: [], memory },
+      deps({
+        embed: async () => {
+          touched = true
+          return [1]
+        },
+        search: async () => {
+          touched = true
+          return [telegram]
+        },
+        completeJson: async () => {
+          touched = true
+          throw new Error("model should not run")
+        },
+      }),
+    )
+    expect(result.terminal).toBe("conversation")
+    expect(result.answer?.label).toBe("From this chat")
+    expect(result.answer?.text).toContain("How do I connect Telegram?")
+    expect(result.modelCalls).toBe(0)
+    expect(touched).toBe(false)
+  })
+
+  test("escalates a wallet and balance lookup instead of searching the docs", async () => {
+    const result = await runHarness(
+      { message: "can you check my wallet and tell me my balance", history: [] },
+      deps({
+        search: async () => [telegram],
+        completeJson: async () => {
+          throw new Error("model should not run")
+        },
+      }),
+    )
+    expect(result.terminal).toBe("escalated")
+    expect(result.nextAction?.type).toBe("human_support")
+    expect(result.steps.some((step) => step.step === "retrieve")).toBe(false)
+  })
+
+  test("repairs a draft that invents a price, then shows only the grounded version", async () => {
+    const texts = [
+      "Paste the token into Channels > Telegram. The plan costs $49 per month.",
+      "Paste the token into Channels > Telegram.",
+    ]
+    let calls = 0
+    const result = await runHarness(
+      { message: "How do I connect Telegram?", history: [] },
+      deps({
+        search: async () => [telegram],
+        completeJson: async () => ({
+          text: texts[Math.min(calls++, 1)]!,
+          proposedStatus: "answered" as const,
+          quotes: [{ chunkId: telegram.chunkId, quote: "copy the token, paste it into Channels > Telegram" }],
+        }),
+      }),
+    )
+    expect(calls).toBe(2)
+    expect(result.answer?.text).not.toContain("$49")
+    expect(result.stopReason).toBe("verified")
+  })
+
+  test("refuses when the draft keeps an ungrounded figure after the repair", async () => {
+    const result = await runHarness(
+      { message: "How do I connect Telegram?", history: [] },
+      deps({
+        search: async () => [telegram],
+        completeJson: async () => ({
+          text: "Paste the token into Telegram. Uptime is 99.95%.",
+          proposedStatus: "answered" as const,
+          quotes: [{ chunkId: telegram.chunkId, quote: "copy the token, paste it into Channels > Telegram" }],
+        }),
+      }),
+    )
+    expect(result.stopReason).toBe("unverified_draft")
+    expect(result.answer?.text).not.toContain("99.95")
+  })
+
+  test("tells the user when a secret was removed from their message", async () => {
+    const result = await runHarness(
+      { message: "What does BYOK mean? [removed]", history: [], redactions: 1 },
+      deps({ search: async () => [], completeJson: async () => ({}) as never }),
+    )
+    expect(result.answer?.text).toContain("rotate it")
+    expect(result.steps.some((step) => step.outcome === "redacted")).toBe(true)
   })
 })

@@ -65,6 +65,15 @@ export const config = {
     maxRepairs: integer("HARNESS_MAX_REPAIRS", 1),
     turnTimeoutMs: integer("HARNESS_TURN_TIMEOUT_MS", 20000),
   },
+  // Token budget for the prompt of each model call (estimated at 4 characters per token).
+  // Evidence has priority: history is dropped first, then memory, then the lowest-ranked chunks.
+  context: {
+    maxInputTokens: integer("CONTEXT_MAX_INPUT_TOKENS", 3200),
+    memoryTokens: integer("CONTEXT_MEMORY_TOKENS", 250),
+    historyTokens: integer("CONTEXT_HISTORY_TOKENS", 500),
+    minEvidenceTokens: integer("CONTEXT_MIN_EVIDENCE_TOKENS", 900),
+    judgeChunkChars: integer("CONTEXT_JUDGE_CHUNK_CHARS", 700),
+  },
   retrieval: {
     topK: integer("RETRIEVAL_TOP_K", 6),
     lowScore: decimal("RETRIEVAL_LOW_SCORE", 0.3),

@@ -119,6 +119,8 @@ export type AnswerCheck = {
   sources: SourceCitation[]
   text: string
   errors: string[]
+  // Quotes that were not verbatim. They never become citations, so one slip does not sink a good answer.
+  droppedQuotes: number
 }
 
 export function checkAnswer(input: {
@@ -130,12 +132,13 @@ export function checkAnswer(input: {
 }): AnswerCheck {
   const verified = verifyQuotes(input.quotes, input.pack)
   const text = sanitizeAnswer(input.text)
-  const errors = [...verified.errors]
+  const droppedQuotes = verified.errors.length
 
   if (verified.sources.length === 0) {
-    errors.push("The answer has no verified quote.")
-    return { sources: [], text, errors }
+    return { sources: [], text, errors: [...verified.errors, "The answer has no verified quote."], droppedQuotes }
   }
+
+  const errors: string[] = []
 
   const citedIds = new Set(verified.sources.map((source) => source.chunkId))
   const cited = input.pack.filter((item) => citedIds.has(item.chunkId))
@@ -154,5 +157,5 @@ export function checkAnswer(input: {
     errors.push("The answer claims an action on the user's account. You cannot act on accounts. Remove it.")
   }
 
-  return { sources: verified.sources, text, errors }
+  return { sources: verified.sources, text, errors, droppedQuotes }
 }
