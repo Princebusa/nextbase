@@ -3,6 +3,7 @@ import { config } from "../../config.js"
 import { chatRequestSchema, chatResponseSchema } from "../../contracts.js"
 import { appendMessage, conversationExists, createConversation, loadHistory, saveRun } from "../../db/conversations.js"
 import { harnessDeps } from "../../compose.js"
+import { redactSecrets } from "../../agent/guardrails/input.js"
 import type { TraceEvent } from "../../domain.js"
 import { lastChatModel } from "../../llm/adapter.js"
 import { runHarness } from "../../agent/harness/runner.js"
@@ -27,9 +28,10 @@ async function runTurn(
   onStep?: (event: TraceEvent) => void,
 ): Promise<TurnOutcome> {
   const history = await loadHistory(conversationId, config.historyMaxMessages)
-  await appendMessage({ conversationId, role: "user", content: message })
+  const safe = redactSecrets(message)
+  await appendMessage({ conversationId, role: "user", content: safe.text })
 
-  const result = await runHarness({ message, history }, harnessDeps, onStep)
+  const result = await runHarness({ message: safe.text, history, redactions: safe.count }, harnessDeps, onStep)
   const runId = newId("run")
   await saveRun({
     id: runId,

@@ -13,9 +13,9 @@ import type {
 import { DependencyError, ModelOutputError, ModelTimeoutError } from "../../llm/errors.js"
 import { DRAFT_SYSTEM, draftUser, JUDGE_SYSTEM, judgeUser, REWRITE_SYSTEM, rewriteUser } from "../context/prompts.js"
 import type { HarnessDeps } from "./deps.js"
-import { SUPPORT_NEXT, decidePolicy } from "../guardrails/input.js"
+import { REDACTION_NOTICE, SUPPORT_NEXT, checkInput } from "../guardrails/input.js"
 import { ambiguousConnect, needsRewrite, percentMissing, shouldExpand } from "../router/signals.js"
-import { verifyQuotes, type DraftQuote } from "../guardrails/output.js"
+import { checkAnswer, type DraftQuote } from "../guardrails/output.js"
 
 const LABELS: Record<AnswerStatus, AnswerLabel> = {
   answered: "Supported",
@@ -114,7 +114,7 @@ function failureResult(
 }
 
 export async function runHarness(
-  input: { message: string; history: HistoryMessage[] },
+  input: { message: string; history: HistoryMessage[]; redactions?: number },
   deps: HarnessDeps,
   onStep?: (event: TraceEvent) => void,
 ): Promise<HarnessResult> {
@@ -138,9 +138,10 @@ export async function runHarness(
 
   try {
     push({ step: "intake", outcome: "ok" })
+    if (input.redactions) push({ step: "policy", outcome: "redacted", detail: { secrets: input.redactions } })
     ensureTime()
 
-    const policy = decidePolicy(input.message)
+    const policy = checkInput(input.message)
     if (policy.action === "refuse") {
       push({ step: "policy", outcome: "refuse", detail: { rule: policy.rule } })
       return productResult({
@@ -305,6 +306,9 @@ export async function runHarness(
       text = `${text}\n\nThe docs do not establish: ${assessment.missing}`
     }
 
+    if (input.redactions) text = `${text}
+
+${REDACTION_NOTICE}`
     return productResult({
       status,
       text,
@@ -430,9 +434,15 @@ async function draftAnswer(input: {
   })
   input.push({ step: "draft", outcome: input.errors ? "repair" : "ok" })
 
-  const checked = verifyQuotes(draft.quotes satisfies DraftQuote[], input.pack)
-  if (checked.sources.length === 0) {
-    input.push({ step: "verify", outcome: "unbound" })
+  const checked = checkAnswer({
+    text: draft.text,
+    quotes: draft.quotes satisfies DraftQuote[],
+    pack: input.pack,
+    question: input.message,
+    allowedHosts: [new URL(config.docs.siteOrigin).host],
+  })
+  if (checked.errors.length > 0) {
+    input.push({ step: "verify", outcome: checked.sources.length === 0 ? "unbound" : "rejected", detail: { problems: checked.errors.length } })
     if (repairs < config.harness.maxRepairs) {
       return draftAnswer({
         ...input,
@@ -447,7 +457,7 @@ async function draftAnswer(input: {
   input.push({ step: "verify", outcome: "bound", detail: { quotes: checked.sources.length } })
   return {
     ok: true,
-    text: draft.text,
+    text: checked.text,
     proposedStatus: draft.proposedStatus,
     sources: checked.sources,
     modelCalls,
