@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test"
+import { describe, expect, test } from "vitest"
 import { channelIn, emptyMemory, extractFacts, parseMemory, recordTurn } from "./memory.js"
 
 const source = { chunkId: "c1", title: "Telegram", section: "Setup", url: "https://docs.ampere.sh/docs/telegram", quote: "x".repeat(20) }

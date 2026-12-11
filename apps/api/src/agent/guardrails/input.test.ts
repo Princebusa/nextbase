@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test"
+import { describe, expect, test } from "vitest"
 import { checkInput, redactSecrets } from "./input.js"
 
 describe("input guardrails", () => {

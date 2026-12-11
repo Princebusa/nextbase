@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test"
+import { describe, expect, test } from "vitest"
 import type { EvidenceItem } from "../domain.js"
 import { createAgent } from "./index.js"
 import { createInMemoryStore } from "./memory/memory.js"

@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises"
+
 const base = process.env.PUBLIC_API_URL ?? "http://localhost:4000"
 
 type Question = {
@@ -17,7 +19,9 @@ type ChatResponse = {
   run: { stopReason: string; steps: { step: string; outcome: string }[] }
 }
 
-const questions = (await Bun.file(new URL("./questions.json", import.meta.url)).json()) as Question[]
+const questions = JSON.parse(
+  await readFile(new URL("./questions.json", import.meta.url), "utf8"),
+) as Question[]
 
 let failed = 0
 for (const item of questions) {

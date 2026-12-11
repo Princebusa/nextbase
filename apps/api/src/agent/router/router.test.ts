@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test"
+import { describe, expect, test } from "vitest"
 import { emptyMemory, recordTurn } from "../memory/memory.js"
 import { classifyIntent } from "./intent.js"
 import { replyFor } from "./replies.js"

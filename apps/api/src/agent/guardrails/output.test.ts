@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test"
+import { describe, expect, test } from "vitest"
 import type { EvidenceItem } from "../../domain.js"
 import { checkAnswer, sanitizeAnswer, verifyQuotes } from "./output.js"
 

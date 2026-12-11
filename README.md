@@ -8,7 +8,7 @@ The Express API in `apps/api`, and the React chat in `apps/web`. The browser cal
 
 ## Setup
 
-Requirements: Bun, Docker, and a Groq API key for chat. Embeddings run locally.
+Requirements: Node.js 22 or newer, Docker, and a Groq API key for chat. Embeddings run locally.
 
 ```bash
 cp .env.example .env
@@ -18,19 +18,17 @@ Chat uses Groq's `openai/gpt-oss-20b` at `https://api.groq.com/openai/v1`. Put y
 
 ```bash
 docker compose up -d
-bun install
-cd apps/api
-bun run db:generate
-bun run db:deploy
-bun run ingest
-bun run dev
+npm install
+npm run db:generate -w api
+npm run db:deploy -w api
+npm run ingest -w api
+npm run dev -w api
 ```
 
 The API listens on `http://localhost:4000`. In another terminal:
 
 ```bash
-cd apps/web
-bun run dev
+npm run dev -w web
 ```
 
 Open `http://localhost:3000`. Ask a question there. The answer shows a status, and "What I used" lists the harness steps. Sources stay collapsed until you open them.
@@ -60,16 +58,21 @@ A billing question such as "Why was I charged twice?" returns `escalated` and do
 ## Checks
 
 ```bash
-cd apps/api
-bun test src
-bun run typecheck
+npm test -w api
+npm run typecheck -w api
 ```
 
 With the API already running, from the repo root:
 
 ```bash
-bun evals/run-evals.ts
+npm run evals
 ```
+
+## Deploy the API on Render
+
+Connect this repo as a Node web service. `render.yaml` sets the build and start commands. Render installs from `package-lock.json` and runs the compiled API with `node dist/index.js`.
+
+Set these environment variables in the Render dashboard before the first deploy: `DATABASE_URL` (the Neon pooler URL), `GROQ_API_KEY`, `QDRANT_URL`, `QDRANT_API_KEY`, and `WEB_ORIGIN` (the origin of the deployed web app, so the browser is allowed by CORS). Run `npm run db:deploy -w api` once against that database if the migrations are not already applied. Ingest the docs with `npm run ingest -w api` from a machine that can reach Qdrant, or call `POST /api/v1/admin/ingest` after setting `INGEST_TOKEN`.
 
 ## Harness
 

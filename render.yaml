@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: ampere-support-api
+    runtime: node
+    buildCommand: npm ci --include=dev && npm run build -w api
+    startCommand: npm start -w api
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: QDRANT_URL
+        sync: false
+      - key: QDRANT_API_KEY
+        sync: false
+      - key: QDRANT_COLLECTION
+        value: ampere_docs
+      - key: WEB_ORIGIN
+        sync: false

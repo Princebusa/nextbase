@@ -1,21 +1,10 @@
-# bun-react-tailwind-shadcn-template
+# Web
 
-To install dependencies:
-
-```bash
-bun install
-```
-
-To start a development server:
+React chat for the Ampere support API. Vite serves it on Node.
 
 ```bash
-bun dev
+npm install
+npm run dev -w web
 ```
 
-To run for production:
-
-```bash
-bun start
-```
-
-This project was created using `bun init` in bun v1.3.5. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.
+The app listens on `http://localhost:3000` and reads `PUBLIC_API_URL` from the repo `.env`.

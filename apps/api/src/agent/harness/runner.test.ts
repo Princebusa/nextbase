@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test"
+import { describe, expect, test } from "vitest"
 import type { EvidenceItem } from "../../domain.js"
 import type { HarnessDeps } from "./deps.js"
 import { emptyMemory, extractFacts, recordTurn } from "../memory/memory.js"
