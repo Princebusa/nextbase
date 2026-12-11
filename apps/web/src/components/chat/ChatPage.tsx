@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from "react"
-import { postChat, type ChatResponse } from "../../lib/api"
+import { streamChat, type ChatResponse } from "../../lib/api"
 import { Composer } from "./Composer"
 import { EmptyState } from "./EmptyState"
 import { ErrorBanner } from "./ErrorBanner"
 import { Header } from "./Header"
-import { MessageList, type TranscriptItem } from "./MessageList"
+import { MessageList, type PendingTurn, type TranscriptItem } from "./MessageList"
 import { Sidebar } from "./Sidebar"
 
 const STORAGE_KEY = "ampere-support-chat"
@@ -40,6 +40,7 @@ export function ChatPage() {
   const [draft, setDraft] = useState("")
   const [phase, setPhase] = useState<"idle" | "sending" | "error">("idle")
   const [error, setError] = useState<string | null>(null)
+  const [pending, setPending] = useState<PendingTurn | null>(null)
 
   const reset = useCallback(() => {
     setConversationId(null)
@@ -47,6 +48,7 @@ export function ChatPage() {
     setDraft("")
     setPhase("idle")
     setError(null)
+    setPending(null)
     sessionStorage.removeItem(STORAGE_KEY)
   }, [])
 
@@ -79,13 +81,26 @@ export function ChatPage() {
     setDraft("")
     setError(null)
     setPhase("sending")
+    setPending({ steps: [], status: null, label: null, text: "" })
 
     try {
-      const response = await postChat({ conversationId, message })
+      const response = await streamChat(
+        { conversationId, message },
+        {
+          onStep: (step) =>
+            setPending((current) => (current ? { ...current, steps: [...current.steps, step] } : current)),
+          onAnswer: (head) =>
+            setPending((current) => (current ? { ...current, status: head.status, label: head.label } : current)),
+          onDelta: (text) =>
+            setPending((current) => (current ? { ...current, text: current.text + text } : current)),
+        },
+      )
       setConversationId(response.conversationId)
       setMessages((current) => [...current, assistantItem(response)])
+      setPending(null)
       setPhase("idle")
     } catch (caught) {
+      setPending(null)
       setPhase("error")
       setError(caught instanceof Error ? caught.message : "The request could not be completed.")
     }
@@ -124,7 +139,7 @@ export function ChatPage() {
           </div>
         ) : (
           <div className="chat-column">
-            <MessageList messages={messages} phase={phase} />
+            <MessageList messages={messages} phase={phase} pending={pending} />
             {phase === "error" && error ? <ErrorBanner message={error} onRetry={retry} /> : null}
             <Composer
               placement="dock"

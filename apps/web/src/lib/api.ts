@@ -71,10 +71,33 @@ async function readError(response: Response): Promise<string> {
   return "The request could not be completed."
 }
 
-export async function postChat(input: {
-  conversationId: string | null
-  message: string
-}): Promise<ChatResponse> {
+export type StreamHandlers = {
+  onStep?: (step: TraceStep) => void
+  onAnswer?: (head: { status: AnswerStatus; label: string }) => void
+  onDelta?: (text: string) => void
+}
+
+type StreamEvent = { event: string; data: unknown }
+
+function parseEvent(block: string): StreamEvent | null {
+  let event = "message"
+  const data: string[] = []
+  for (const line of block.split("\n")) {
+    if (line.startsWith("event:")) event = line.slice(6).trim()
+    else if (line.startsWith("data:")) data.push(line.slice(5).trim())
+  }
+  if (data.length === 0) return null
+  try {
+    return { event, data: JSON.parse(data.join("\n")) }
+  } catch {
+    return null
+  }
+}
+
+export async function streamChat(
+  input: { conversationId: string | null; message: string },
+  handlers: StreamHandlers = {},
+): Promise<ChatResponse> {
   let response: Response
   try {
     const origin = await apiOrigin()
@@ -84,11 +107,52 @@ export async function postChat(input: {
       body: JSON.stringify({
         conversationId: input.conversationId ?? undefined,
         message: input.message,
+        stream: true,
       }),
     })
   } catch {
     throw new Error("The API is not reachable. Start it on port 4000 and try again.")
   }
   if (!response.ok) throw new Error(await readError(response))
-  return (await response.json()) as ChatResponse
+  if (!response.body) throw new Error("The connection closed before the answer finished.")
+
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ""
+  let done: ChatResponse | null = null
+
+  function handle(block: string) {
+    const parsed = parseEvent(block)
+    if (!parsed) return
+    const { event, data } = parsed
+    if (event === "step") handlers.onStep?.(data as TraceStep)
+    else if (event === "answer") handlers.onAnswer?.(data as { status: AnswerStatus; label: string })
+    else if (event === "delta") handlers.onDelta?.((data as { text: string }).text)
+    else if (event === "done") done = data as ChatResponse
+    else if (event === "error") {
+      throw new Error((data as { message?: string }).message ?? "The request could not be completed.")
+    }
+  }
+
+  try {
+    for (;;) {
+      const chunk = await reader.read()
+      if (chunk.done) break
+      buffer += decoder.decode(chunk.value, { stream: true }).replace(/\r\n/g, "\n")
+      let boundary = buffer.indexOf("\n\n")
+      while (boundary !== -1) {
+        handle(buffer.slice(0, boundary))
+        buffer = buffer.slice(boundary + 2)
+        boundary = buffer.indexOf("\n\n")
+      }
+    }
+    if (buffer.trim()) handle(buffer)
+  } catch (error) {
+    // A dropped connection surfaces as a TypeError. Server error events are plain Errors.
+    if (error instanceof TypeError) throw new Error("The connection closed before the answer finished.")
+    throw error
+  }
+
+  if (!done) throw new Error("The connection closed before the answer finished.")
+  return done
 }
