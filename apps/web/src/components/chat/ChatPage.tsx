@@ -111,13 +111,11 @@ export function ChatPage() {
     if (lastUser && lastUser.role === "user") void send(lastUser.content)
   }
 
-  const recent = messages.find((message) => message.role === "user")
-  const recentTitle = recent && recent.role === "user" ? recent.content : null
   const isEmpty = messages.length === 0
 
   return (
     <div className="app-shell">
-      <Sidebar onNewChat={reset} recent={recentTitle} />
+      <Sidebar onNewChat={reset} />
       <div className="stage">
         <Header />
         {isEmpty ? (

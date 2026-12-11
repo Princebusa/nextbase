@@ -75,34 +75,8 @@ body {
   font-family: inherit;
 }
 
-.recent {
-  margin-top: 28px;
-  padding: 0 8px;
-  min-height: 0;
-  flex: 1;
-}
-
-.side-label {
-  margin: 0 0 10px;
-  color: #8d8d8d;
-  font-size: 13px;
-}
-
-.recent-item,
-.recent-empty {
-  margin: 0;
-  color: #d7d7d7;
-  font-size: 14px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.recent-empty {
-  color: #6f6f6f;
-}
-
 .side-link {
+  margin-top: auto;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -306,7 +280,7 @@ body {
 }
 
 .starter-chip:hover:not(:disabled) {
-  background: #f6ffd0;
+  background: #ffffff;
   box-shadow:
     0 0 0 1px rgba(150, 190, 0, 0.35),
     0 6px 16px rgba(120, 150, 0, 0.14);
@@ -768,7 +742,6 @@ body {
     padding: 12px;
   }
 
-  .recent,
   .side-link {
     display: none;
   }

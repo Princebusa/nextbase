@@ -1,13 +1,7 @@
 import { BookOpen, PenSquare } from "lucide-react"
 import { AmpereLogo } from "../AmpereLogo"
 
-export function Sidebar({
-  onNewChat,
-  recent,
-}: {
-  onNewChat: () => void
-  recent: string | null
-}) {
+export function Sidebar({ onNewChat }: { onNewChat: () => void }) {
   return (
     <aside className="sidebar">
       <div className="brand">
@@ -22,17 +16,6 @@ export function Sidebar({
         <span>New chat</span>
         <kbd>Ctrl N</kbd>
       </button>
-
-      <div className="recent">
-        <p className="side-label">Recent</p>
-        {recent ? (
-          <p className="recent-item" title={recent}>
-            {recent}
-          </p>
-        ) : (
-          <p className="recent-empty">No chats yet</p>
-        )}
-      </div>
 
       <a className="side-link" href="https://docs.ampere.sh/docs" target="_blank" rel="noreferrer">
         <BookOpen size={16} aria-hidden="true" />
