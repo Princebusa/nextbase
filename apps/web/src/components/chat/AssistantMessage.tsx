@@ -1,6 +1,5 @@
 import type { ChatResponse } from "../../lib/api"
 import { NextAction } from "./NextAction"
-import { RunTrace } from "./RunTrace"
 import { SourceList } from "./SourceList"
 import { StatusBadge } from "./StatusBadge"
 
@@ -11,7 +10,6 @@ export function AssistantMessage({ turn }: { turn: ChatResponse }) {
       <p className="answer-text">{turn.answer.text}</p>
       <SourceList sources={turn.sources} />
       <NextAction nextAction={turn.nextAction} answerText={turn.answer.text} />
-      <RunTrace steps={turn.run.steps} />
     </article>
   )
 }

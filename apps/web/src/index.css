@@ -551,10 +551,6 @@ body {
   color: #4a5d00;
 }
 
-.trace {
-  color: #4d4d4d;
-}
-
 .next-action {
   margin: 10px 0 0;
   max-width: 62ch;
@@ -562,17 +558,6 @@ body {
 
 .next-action[data-type="human_support"] {
   color: #8e3a48;
-}
-
-.trace {
-  margin: 12px 0 0;
-  max-width: 62ch;
-  font-size: 13px;
-}
-
-.trace-name {
-  font-weight: 700;
-  color: #111;
 }
 
 .searching {
