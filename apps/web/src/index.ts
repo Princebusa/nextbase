@@ -1,32 +1,15 @@
 import { serve } from "bun";
 import index from "./index.html";
 
+const port = Number(process.env.WEB_PORT ?? 3000);
+const apiUrl = process.env.PUBLIC_API_URL ?? "http://localhost:4000";
+
 const server = serve({
+  port,
   routes: {
-    // Serve index.html for all unmatched routes.
+    "/api-public-config": () => Response.json({ apiUrl }),
+
     "/*": index,
-
-    "/api/hello": {
-      async GET(req) {
-        return Response.json({
-          message: "Hello, world!",
-          method: "GET",
-        });
-      },
-      async PUT(req) {
-        return Response.json({
-          message: "Hello, world!",
-          method: "PUT",
-        });
-      },
-    },
-
-    "/api/hello/:name": async req => {
-      const name = req.params.name;
-      return Response.json({
-        message: `Hello, ${name}!`,
-      });
-    },
   },
 
   development: process.env.NODE_ENV !== "production" && {
