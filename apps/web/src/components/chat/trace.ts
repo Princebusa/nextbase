@@ -1,0 +1,39 @@
+import type { TraceStep } from "../../lib/api"
+
+function passageCount(step: TraceStep): string {
+  const kept = step.detail?.kept
+  if (typeof kept === "number") return `Searched the docs (${kept} ${kept === 1 ? "passage" : "passages"})`
+  return "Searched the docs"
+}
+
+function describeStep(step: TraceStep): string {
+  switch (step.step) {
+    case "intake":
+      return "Checked the request"
+    case "policy":
+      if (step.outcome === "escalate") return "Stopped before search. This needs a person"
+      if (step.outcome === "refuse") return "Stopped before search"
+      return "Allowed the question"
+    case "rewrite":
+      if (step.outcome === "rewritten") return "Used earlier messages for the search"
+      if (step.outcome === "skipped") return "Searched with your words"
+      return "Used your question as the search"
+    case "retrieve":
+      if (step.outcome === "below_floor") return "Searched the docs and kept nothing close enough"
+      return passageCount(step)
+    case "expand_section":
+      return "Read the surrounding section"
+    case "judge":
+      return "Checked whether the docs cover the question"
+    case "draft":
+      return step.outcome === "repair" ? "Rewrote the answer so the quote would match" : "Wrote the answer from those passages"
+    case "verify":
+      return step.outcome === "bound" ? "Verified the quote" : "Could not tie the answer to a quote"
+    default:
+      return ""
+  }
+}
+
+export function describeTrace(steps: TraceStep[]): string {
+  return steps.map(describeStep).filter(Boolean).join(" → ")
+}
