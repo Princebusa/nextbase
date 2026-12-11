@@ -363,6 +363,10 @@ body {
   border-left-color: #1f4e79;
 }
 
+.answer[data-status="conversation"] {
+  border-left-color: #2f6b5a;
+}
+
 .status-label {
   margin: 0 0 6px;
   font-weight: 700;
@@ -387,6 +391,10 @@ body {
 
 .status-label[data-status="clarification_needed"] {
   color: #1f4e79;
+}
+
+.status-label[data-status="conversation"] {
+  color: #2f6b5a;
 }
 
 .answer-text {

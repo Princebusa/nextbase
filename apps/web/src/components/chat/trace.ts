@@ -15,6 +15,11 @@ function describeStep(step: TraceStep): string {
       if (step.outcome === "refuse") return "Stopped before search"
       if (step.outcome === "redacted") return "Removed a key or token from your message"
       return "Allowed the question"
+    case "route":
+      if (step.outcome.startsWith("conversation")) return "Answered from this conversation, no docs search needed"
+      if (step.outcome === "out_of_scope") return "Recognised a request that is not about Ampere"
+      if (step.outcome === "docs_question") return ""
+      return "Recognised small talk, no docs search needed"
     case "memory":
       return step.outcome === "used_channel" ? `Remembered you use ${String(step.detail?.channel ?? "that channel")}` : ""
     case "rewrite":

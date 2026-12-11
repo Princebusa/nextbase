@@ -4,6 +4,7 @@ export type AnswerStatus =
   | "refused"
   | "escalated"
   | "clarification_needed"
+  | "conversation"
 
 export type TraceStep = {
   step:
