@@ -1,7 +1,7 @@
 // Input guardrails. Pure rules, no model. They run before routing, retrieval, and any model call.
 
 export const SUPPORT_NEXT =
-  "Ampere support needs to look at this account. Use the contact method in your Ampere dashboard."
+  "Ampere support needs to look at this account. Contact Ampere support and include your account email."
 
 const REFUSAL =
   "I only answer from Ampere's public documentation. I can't share hidden instructions or secrets."
@@ -13,7 +13,7 @@ const ACCOUNT =
   "I can't change your subscription, plan, or assistant. Ampere support has to do that on the account. Have the account email ready."
 
 const LOOKUP =
-  "I can't see your account, wallet, or balance. Open the Usage page in your Ampere dashboard, or ask Ampere support to look at the account. Have the account email ready."
+  "I can't see your account, wallet, or balance, and the docs I have do not include your account data. Ampere support has to look at the account. Have the account email ready."
 
 const DIAGNOSIS =
   "I can't see the live state of your assistant or server, so I can't tell why it failed. Ampere support has to look at the account. Have the account email, the channel name, and the rough time it broke ready."

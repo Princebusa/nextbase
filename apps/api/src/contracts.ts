@@ -21,8 +21,8 @@ export const chatResponseSchema = z.object({
   messageId: z.string(),
   answer: z.object({
     text: z.string(),
-    status: z.enum(["answered", "partial", "refused", "escalated", "clarification_needed"]),
-    label: z.enum(["Supported", "Partially supported", "Not documented", "Needs a person", "Need a detail"]),
+    status: z.enum(["answered", "partial", "refused", "escalated", "clarification_needed", "conversation"]),
+    label: z.enum(["Supported", "Partially supported", "Not documented", "Needs a person", "Need a detail", "From this chat"]),
   }),
   sources: z.array(sourceSchema),
   nextAction: z.object({
@@ -31,7 +31,7 @@ export const chatResponseSchema = z.object({
   }),
   run: z.object({
     id: z.string(),
-    terminal: z.enum(["answered", "partial", "refused", "escalated", "clarification_needed"]),
+    terminal: z.enum(["answered", "partial", "refused", "escalated", "clarification_needed", "conversation"]),
     stopReason: z.enum([
       "verified",
       "verified_partial",
@@ -41,6 +41,8 @@ export const chatResponseSchema = z.object({
       "policy_escalated",
       "needs_clarification",
       "conflict_disclosed",
+      "conversation_answer",
+      "out_of_scope",
     ]),
     steps: z.array(
       z.object({

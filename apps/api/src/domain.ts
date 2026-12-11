@@ -21,6 +21,7 @@ export type AnswerStatus =
   | "refused"
   | "escalated"
   | "clarification_needed"
+  | "conversation"
 
 export type AnswerLabel =
   | "Supported"
@@ -28,6 +29,7 @@ export type AnswerLabel =
   | "Not documented"
   | "Needs a person"
   | "Need a detail"
+  | "From this chat"
 
 export type NextActionType = "none" | "clarify" | "human_support" | "documentation"
 
@@ -76,3 +78,5 @@ export type StopReason =
   | "timeout"
   | "invalid_output"
   | "dependency_down"
+  | "conversation_answer"
+  | "out_of_scope"

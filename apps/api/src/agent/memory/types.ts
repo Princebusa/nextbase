@@ -13,7 +13,7 @@ export type MemoryFacts = {
   lastTopic: { title: string; url: string } | null
 }
 
-export type LedgerStatus = AnswerStatus | "conversation"
+export type LedgerStatus = AnswerStatus
 
 export type LedgerEntry = {
   turn: number

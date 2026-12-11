@@ -16,6 +16,8 @@ import { emptyMemory } from "../memory/memory.js"
 import type { ConversationMemory } from "../memory/types.js"
 import type { HarnessDeps } from "./deps.js"
 import { REDACTION_NOTICE, SUPPORT_NEXT, checkInput } from "../guardrails/input.js"
+import { classifyIntent } from "../router/intent.js"
+import { replyFor } from "../router/replies.js"
 import { ambiguousConnect, mentionsConnect, needsRewrite, percentMissing, shouldExpand } from "../router/signals.js"
 import { checkAnswer, type DraftQuote } from "../guardrails/output.js"
 
@@ -25,6 +27,7 @@ const LABELS: Record<AnswerStatus, AnswerLabel> = {
   refused: "Not documented",
   escalated: "Needs a person",
   clarification_needed: "Need a detail",
+  conversation: "From this chat",
 }
 
 const NO_EVIDENCE = "The Ampere docs I searched do not establish the answer to that. I don't want to guess."
@@ -170,6 +173,22 @@ export async function runHarness(
     }
     push({ step: "policy", outcome: "allow" })
 
+    const memory = input.memory ?? emptyMemory()
+    const intent = classifyIntent(input.message)
+    push({ step: "route", outcome: intent.kind === "conversation" ? `conversation:${intent.scope}` : intent.kind })
+    if (intent.kind !== "docs_question") {
+      const reply = replyFor(intent, memory, input.history)
+      return productResult({
+        status: reply.status,
+        text: reply.text,
+        stopReason: reply.stopReason,
+        sources: [],
+        nextAction: { type: "none", message: null },
+        steps,
+        modelCalls,
+      })
+    }
+
     let query = input.message
     if (needsRewrite(input.message, input.history)) {
       try {
@@ -203,7 +222,6 @@ export async function runHarness(
       push({ step: "rewrite", outcome: hadUser ? "standalone" : "no_history" })
     }
 
-    const memory = input.memory ?? emptyMemory()
     const channel = memory.facts.channel
     if (channel && mentionsConnect(input.message) && !query.toLowerCase().includes(channel)) {
       query = `${query} ${channel}`
