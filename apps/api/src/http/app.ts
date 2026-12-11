@@ -5,6 +5,9 @@ import { config } from "../config.js"
 import { prisma } from "../db/client.js"
 import { asyncRoute } from "./async-route.js"
 import { errorBody, HttpError } from "./errors.js"
+import { registerAdmin } from "./routes/admin.js"
+import { registerChat } from "./routes/chat.js"
+import { registerConversations } from "./routes/conversations.js"
 
 const onError: ErrorRequestHandler = (err, _req, res, _next) => {
   if (err instanceof HttpError) {
@@ -19,6 +22,11 @@ const onError: ErrorRequestHandler = (err, _req, res, _next) => {
 
   if (err instanceof SyntaxError && "body" in err) {
     res.status(400).json(errorBody("invalid_input", "Request body must be JSON."))
+    return
+  }
+
+  if (isDatabaseError(err)) {
+    res.status(503).json(errorBody("dependency_down", "The database is unavailable."))
     return
   }
 
@@ -44,6 +52,20 @@ export function createApp() {
     }),
   )
 
+  registerChat(app)
+  registerConversations(app)
+  registerAdmin(app)
+
+  app.use((_req, res) => {
+    res.status(404).json(errorBody("not_found", "Not found."))
+  })
+
   app.use(onError)
   return app
+}
+
+function isDatabaseError(err: unknown): boolean {
+  if (!err || typeof err !== "object" || !("name" in err)) return false
+  const name = (err as { name?: unknown }).name
+  return typeof name === "string" && name.startsWith("Prisma")
 }
