@@ -57,9 +57,14 @@ That command:
 
 1. Installs dependencies (`npm install`)
 2. Generates the Prisma client and applies migrations to cloud Postgres
-3. Ingests Ampere docs into Qdrant Cloud (first run can take a few minutes; the MiniLM model downloads once into `.cache/`)
 
-If the docs are already ingested into your Qdrant collection, you can skip ingest later and only run migrate when the schema changes.
+It does **not** re-embed the docs. The shared Qdrant Cloud collection already has the Ampere doc vectors. Only run ingest if you intentionally want to rebuild that collection:
+
+```bash
+npm run ingest -w api
+```
+
+(First ingest downloads the MiniLM model into `.cache/` and can take a few minutes.)
 
 ---
 
@@ -126,7 +131,7 @@ See `.env.example` for the full list (harness budgets, model names, score floors
 | UI loads but answers fail | `curl http://localhost:4000/api/v1/health` — need `database` and `vectors` both `"up"` |
 | Health says database down | `DATABASE_URL` (Neon pooler URL, SSL, IP allowlist if any) |
 | Health says vectors down | `QDRANT_URL` and `QDRANT_API_KEY` |
-| Empty / “not documented” for basic docs questions | Run `npm run ingest -w api` again |
+| Empty / “not documented” for basic docs questions | Confirm `QDRANT_URL` / collection; only then `npm run ingest -w api` if vectors are missing |
 | CORS errors in the browser | `WEB_ORIGIN` must match the UI origin (`http://localhost:3000`) |
 | Groq / model errors | `GROQ_API_KEY` set; free tier may rate-limit (fallbacks are in `.env`) |
 

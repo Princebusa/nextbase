@@ -2,7 +2,7 @@
   "name": "monorepo",
   "private": true,
   "scripts": {
-    "setup": "npm install && npm run db:generate -w api && npm run db:deploy -w api && npm run ingest -w api",
+    "setup": "npm install && npm run db:generate -w api && npm run db:deploy -w api",
     "build": "turbo run build",
     "dev": "turbo run dev",
     "lint": "turbo run lint",

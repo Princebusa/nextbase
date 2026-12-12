@@ -21,14 +21,10 @@ npm run setup
 npm run dev -w api
 ```
 
-Or step by step:
+`npm run setup` installs deps and migrates cloud Postgres. It does **not** ingest docs — the shared Qdrant Cloud collection is expected to already have embeddings. Rebuild vectors only when you mean to:
 
 ```bash
-npm install
-npm run db:generate -w api
-npm run db:deploy -w api
 npm run ingest -w api
-npm run dev -w api
 ```
 
 | Script | What it does |
@@ -36,7 +32,7 @@ npm run dev -w api
 | `npm run dev -w api` | API on port 4000 |
 | `npm run build -w api` | Generate the Prisma client and compile to `dist/` |
 | `npm start -w api` | Run the compiled server |
-| `npm run ingest -w api` | Fetch `llms-full.txt`, chunk it, embed it into Qdrant Cloud |
+| `npm run ingest -w api` | Optional: fetch `llms-full.txt`, chunk it, re-embed into Qdrant Cloud |
 | `npm run db:deploy -w api` | Apply the Postgres migrations (transcript, conversation memory) |
 | `npm test -w api` | Guardrail, router, memory, context, and harness tests |
 | `npm run typecheck -w api` | `tsc --noEmit` |

@@ -16,7 +16,7 @@ Requirements: Node.js 22+, **cloud Postgres**, **Qdrant Cloud**, and a Groq API 
 cp .env.example .env
 # set GROQ_API_KEY, DATABASE_URL, QDRANT_URL, QDRANT_API_KEY in .env
 
-npm run setup    # once: install, DB migrate, ingest docs into Qdrant Cloud
+npm run setup    # once: install + DB migrate (does not re-ingest docs)
 npm run dev      # starts API (:4000) and UI (:3000) together
 ```
 
@@ -24,7 +24,7 @@ Open **http://localhost:3000**. Ask: `How do I connect Telegram?`
 
 You should see a status label, grounded answer text, clickable source headings, and a next step when one is needed (for example the **Talk to a human** card).
 
-`npm run setup` installs packages, applies Prisma migrations to cloud Postgres, and embeds the Ampere docs into Qdrant Cloud. Chat uses Groq (`openai/gpt-oss-20b`); each model has its own free token budget, so a 429 moves to the next entry in `CHAT_FALLBACK_MODELS`. Leave `INGEST_TOKEN` empty unless you need `POST /api/v1/admin/ingest`.
+`npm run setup` installs packages and applies Prisma migrations to cloud Postgres. Doc embeddings are expected to already exist in the shared Qdrant Cloud collection — setup does **not** run ingest. To rebuild vectors deliberately: `npm run ingest -w api`. Chat uses Groq (`openai/gpt-oss-20b`); each model has its own free token budget, so a 429 moves to the next entry in `CHAT_FALLBACK_MODELS`. Leave `INGEST_TOKEN` empty unless you need `POST /api/v1/admin/ingest`.
 
 Health check: `GET http://localhost:4000/api/v1/health` → `database: "up"` and `vectors: "up"`.
 
