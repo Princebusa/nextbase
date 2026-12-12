@@ -4,7 +4,8 @@ Base URL (local): `http://localhost:4000`
 
 The React UI talks only to this API. Chat keys, embeddings, and Qdrant stay on the server.
 
-Start the API first (`npm run dev -w api` from the repo root). Then use the curls below. No auth is required for chat or health.
+To start **API + UI together**, see [HOW_TO_RUN.md](./HOW_TO_RUN.md) (`npm run setup` once, then `npm run dev`).  
+Or start only the API: `npm run dev -w api`. No auth is required for chat or health.
 
 ---
 

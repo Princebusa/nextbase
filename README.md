@@ -2,38 +2,31 @@
 
 Documentation-grounded support assistant for [Ampere](https://docs.ampere.sh/docs). The React app calls this API. The API runs a layered support agent: guardrails, router, memory, context, and a bounded harness with a citation check. The model does not set the public status.
 
+**Reviewers:** full runbook → **[docs/HOW_TO_RUN.md](docs/HOW_TO_RUN.md)**
+
 ## What is running today
 
 The Express API in `apps/api`, and the React chat in `apps/web`. The browser calls the API only. It does not call the model.
 
-## Setup
+## How to run (API + UI in one command)
 
-Requirements: Node.js 22 or newer, Docker, and a Groq API key for chat. Embeddings run locally.
+Requirements: Node.js 22+, Docker (or hosted Postgres + Qdrant), and a Groq API key. Embeddings run locally.
 
 ```bash
 cp .env.example .env
+# set GROQ_API_KEY=… in .env
+
+npm run setup    # once: Docker, install, DB migrate, ingest docs
+npm run dev      # starts API (:4000) and UI (:3000) together
 ```
 
-Chat uses Groq's `openai/gpt-oss-20b` at `https://api.groq.com/openai/v1`. Put your key in `GROQ_API_KEY`. Each Groq model has its own free token budget, so a rate-limited call moves to the next model in `CHAT_FALLBACK_MODELS`. Doc search uses `sentence-transformers/all-MiniLM-L6-v2` (384 dimensions) and stores the vectors in Qdrant. Use `docker compose up -d` for a local Qdrant, or set `QDRANT_URL` and `QDRANT_API_KEY` for Qdrant Cloud. Each chunk is embedded with that page's table of contents, and the answer cites the page section. Leave `INGEST_TOKEN` empty unless you want `POST /api/v1/admin/ingest`.
+Open **http://localhost:3000**. Ask: `How do I connect Telegram?`
 
-```bash
-docker compose up -d
-npm install
-npm run db:generate -w api
-npm run db:deploy -w api
-npm run ingest -w api
-npm run dev -w api
-```
+You should see a status label, grounded answer text, clickable source headings, and a next step when one is needed (for example the **Talk to a human** card).
 
-The API listens on `http://localhost:4000`. In another terminal:
+`npm run setup` runs `docker compose up -d`, installs packages, applies Prisma migrations, and embeds the Ampere docs into Qdrant. Chat uses Groq (`openai/gpt-oss-20b`); each model has its own free token budget, so a 429 moves to the next entry in `CHAT_FALLBACK_MODELS`. Leave `INGEST_TOKEN` empty unless you need `POST /api/v1/admin/ingest`.
 
-```bash
-npm run dev -w web
-```
-
-Open `http://localhost:3000`. Ask a question there. Each answer shows a status label, the grounded text, clickable source headings, and a next step when one is needed (for example the **Talk to a human** card).
-
-`GET /api/v1/health` returns `database: "up"` when Postgres is reachable and `vectors: "up"` when Qdrant is reachable. Postgres keeps the transcript. Qdrant keeps the doc chunks.
+Health check: `GET http://localhost:4000/api/v1/health` → `database: "up"` and `vectors: "up"`.
 
 ## Ask one question (API)
 
@@ -91,6 +84,7 @@ Only the docs path calls the model.
 
 | Doc | Contents |
 |---|---|
+| [docs/HOW_TO_RUN.md](docs/HOW_TO_RUN.md) | Setup, env vars, one-command start for API + UI |
 | [docs/API.md](docs/API.md) | HTTP API: request/response shapes, streaming, errors, sample curls |
 | [docs/DESIGN.md](docs/DESIGN.md) | Architecture, knowledge / conflict / escalation policy, budgets |
 
