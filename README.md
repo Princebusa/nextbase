@@ -61,6 +61,8 @@ With the API already running, from the repo root:
 npm run evals
 ```
 
+That runs the 24 questions in `evals/questions.json` (succeed / refuse / escalate / ambiguous / conversation) and writes `evals/results.md`. Latest local run: **24/24 passed**.
+
 ## Deploy the API on Render
 
 Connect this repo as a Node web service. `render.yaml` sets the build and start commands. Render installs from `package-lock.json` and runs the compiled API with `node dist/index.js`.

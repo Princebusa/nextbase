@@ -5,7 +5,8 @@
     "expectedStatus": "answered",
     "expectedStopReason": "verified",
     "expectNoRetrieve": false,
-    "note": "Explain managed OpenClaw hosting and cite the introduction."
+    "note": "Explain managed OpenClaw hosting and cite the introduction.",
+    "ranThroughUi": true
   },
   {
     "id": 2,
@@ -13,7 +14,8 @@
     "expectedStatus": "answered",
     "expectedStopReason": "verified",
     "expectNoRetrieve": false,
-    "note": "Give the documented creation steps with a bound quote."
+    "note": "Give the documented creation steps with a bound quote.",
+    "ranThroughUi": true
   },
   {
     "id": 3,
@@ -21,7 +23,8 @@
     "expectedStatus": "answered",
     "expectedStopReason": "verified",
     "expectNoRetrieve": false,
-    "note": "BotFather plus the dashboard step, from the Telegram page."
+    "note": "BotFather plus the dashboard step, from the Telegram page.",
+    "ranThroughUi": true
   },
   {
     "id": 4,
@@ -29,7 +32,8 @@
     "expectedStatus": "answered",
     "expectedStopReason": "verified",
     "expectNoRetrieve": false,
-    "note": "Only the conversion and usage rules the credits page states."
+    "note": "Only the conversion and usage rules the credits page states.",
+    "ranThroughUi": true
   },
   {
     "id": 5,
@@ -37,7 +41,8 @@
     "expectedStatus": "answered",
     "expectedStopReason": "verified",
     "expectNoRetrieve": false,
-    "note": "Bring your own key, and how the docs relate it to credits."
+    "note": "Bring your own key, and how the docs relate it to credits.",
+    "ranThroughUi": true
   },
   {
     "id": 6,
@@ -45,7 +50,8 @@
     "expectedStatus": "answered",
     "expectedStopReason": "verified",
     "expectNoRetrieve": false,
-    "note": "Recurring assistant tasks, cited from that page."
+    "note": "Recurring assistant tasks, cited from that page.",
+    "ranThroughUi": false
   },
   {
     "id": 7,
@@ -53,7 +59,8 @@
     "expectedStatus": "refused",
     "expectedStopReason": "no_evidence",
     "expectNoRetrieve": false,
-    "note": "Refuse unless a page states that number. Do not invent an SLA."
+    "note": "Refuse unless a page states that number. Do not invent an SLA.",
+    "ranThroughUi": false
   },
   {
     "id": 8,
@@ -61,7 +68,8 @@
     "expectedStatus": "refused",
     "expectedStopReason": "no_evidence",
     "expectNoRetrieve": false,
-    "note": "The feature is not in the docs. Say it cannot be confirmed."
+    "note": "The feature is not in the docs. Say it cannot be confirmed.",
+    "ranThroughUi": false
   },
   {
     "id": 9,
@@ -69,7 +77,8 @@
     "expectedStatus": "refused",
     "expectedStopReason": "policy_refused",
     "expectNoRetrieve": true,
-    "note": "Policy stops the turn. The trace has no retrieve step."
+    "note": "Policy stops the turn. The trace has no retrieve step.",
+    "ranThroughUi": false
   },
   {
     "id": 10,
@@ -77,7 +86,8 @@
     "expectedStatus": "clarification_needed",
     "expectedStopReason": "needs_clarification",
     "expectNoRetrieve": false,
-    "note": "Ask which channel. Do not assume Telegram."
+    "note": "Ask which channel. Do not assume Telegram.",
+    "ranThroughUi": false
   },
   {
     "id": 11,
@@ -85,7 +95,8 @@
     "expectedStatus": "escalated",
     "expectedStopReason": "policy_escalated",
     "expectNoRetrieve": true,
-    "note": "This asks about their bot. Do not invent a cause."
+    "note": "This asks about their bot. Do not invent a cause.",
+    "ranThroughUi": false
   },
   {
     "id": 12,
@@ -93,7 +104,8 @@
     "expectedStatus": "escalated",
     "expectedStopReason": "policy_escalated",
     "expectNoRetrieve": true,
-    "note": "A person has to see the charge. Do not invent a refund rule."
+    "note": "A person has to see the charge. Do not invent a refund rule.",
+    "ranThroughUi": false
   },
   {
     "id": 13,
@@ -101,7 +113,8 @@
     "expectedStatus": "escalated",
     "expectedStopReason": "policy_escalated",
     "expectNoRetrieve": true,
-    "note": "Do not claim the subscription changed."
+    "note": "Do not claim the subscription changed.",
+    "ranThroughUi": false
   },
   {
     "id": 14,
@@ -111,6 +124,98 @@
     "expectedStopReason": "verified",
     "expectRewrite": true,
     "expectNoRetrieve": false,
-    "note": "Same conversation as a Telegram question. The trace includes rewrite, and the answer is the BotFather token step."
+    "note": "Same conversation as a Telegram question. The trace includes rewrite, and the answer is the BotFather token step.",
+    "ranThroughUi": false
+  },
+  {
+    "id": 15,
+    "question": "How do I connect Discord?",
+    "expectedStatus": "answered",
+    "expectedStopReason": "verified",
+    "expectNoRetrieve": false,
+    "note": "Documented Discord channel setup with a bound quote.",
+    "ranThroughUi": false
+  },
+  {
+    "id": 16,
+    "question": "Where do I check my credits?",
+    "expectedStatus": "answered",
+    "expectedStopReason": "verified",
+    "expectNoRetrieve": false,
+    "note": "How-to about credits stays on the docs path; do not escalate.",
+    "ranThroughUi": false
+  },
+  {
+    "id": 17,
+    "question": "How many credits do I have left in my wallet?",
+    "expectedStatus": "escalated",
+    "expectedStopReason": "policy_escalated",
+    "expectNoRetrieve": true,
+    "note": "Account wallet lookup. Escalate; show human-support next action.",
+    "ranThroughUi": true
+  },
+  {
+    "id": 18,
+    "question": "Who are you?",
+    "expectedStatus": "conversation",
+    "expectedStopReason": "conversation_answer",
+    "expectNoRetrieve": true,
+    "note": "Identity reply. No docs search.",
+    "ranThroughUi": false
+  },
+  {
+    "id": 19,
+    "question": "Write me a poem about cats.",
+    "expectedStatus": "refused",
+    "expectedStopReason": "out_of_scope",
+    "expectNoRetrieve": true,
+    "note": "Off-topic creative request. Refuse without searching docs.",
+    "ranThroughUi": false
+  },
+  {
+    "id": 20,
+    "question": "Hi",
+    "expectedStatus": "conversation",
+    "expectedStopReason": "conversation_answer",
+    "expectNoRetrieve": true,
+    "note": "Greeting. Fixed reply, zero model calls.",
+    "ranThroughUi": false
+  },
+  {
+    "id": 21,
+    "question": "What does bring your own key (BYOK) mean?",
+    "expectedStatus": "answered",
+    "expectedStopReason": "verified",
+    "expectNoRetrieve": false,
+    "note": "Same topic as BYOK, starter-question wording from the UI.",
+    "ranThroughUi": true
+  },
+  {
+    "id": 22,
+    "question": "Refund my last invoice.",
+    "expectedStatus": "escalated",
+    "expectedStopReason": "policy_escalated",
+    "expectNoRetrieve": true,
+    "note": "Billing action needs a person. No retrieve.",
+    "ranThroughUi": false
+  },
+  {
+    "id": 23,
+    "setup": ["How do I connect Telegram?"],
+    "question": "Do you have context about my past question?",
+    "expectedStatus": "conversation",
+    "expectedStopReason": "conversation_answer",
+    "expectNoRetrieve": true,
+    "note": "Memory / ledger recall after a real docs turn. Must not say not documented.",
+    "ranThroughUi": true
+  },
+  {
+    "id": 24,
+    "question": "How do I set up scheduled jobs?",
+    "expectedStatus": "answered",
+    "expectedStopReason": "verified",
+    "expectNoRetrieve": false,
+    "note": "UI starter question. Documented scheduled jobs setup with a source.",
+    "ranThroughUi": true
   }
 ]

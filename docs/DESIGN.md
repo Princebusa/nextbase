@@ -108,8 +108,21 @@ The draft trace step records `contextTokens`, `chunks`, and `droppedChunks`. Quo
 
 Per turn: 12 steps, 2 retrievals, 1 section expansion, 4 model calls, 1 repair, 20 seconds. Exceeding the time or step budget returns 504. A model that cannot return valid JSON twice returns 502. A provider outage returns 503. The route turns these into a typed error, never into a guessed answer.
 
+## How the UI reflects these policies
+
+- **Status label** on every answer (`Supported`, `Not documented`, `Needs a person`, `Need a detail`, `From this chat`) so the limit is visible without reading the JSON.
+- **Sources** are TOC/section buttons linking to the cited docs page — the checkable evidence, not a decorative list.
+- **Next step** for escalations is a distinct **Talk to a human** card with `mailto:support@ampere.sh`, not buried in the paragraph.
+- **Thinking** state shows the live harness step while the turn runs; the API still returns full `run.steps` for reviewers.
+
+## Three decisions we are least sure about
+
+1. **Retrieval score floors (`0.30` / `0.72`)** — chosen as starting values for MiniLM + cosine. They have not been calibrated on a large labeled set, so borderline docs questions may refuse or over-retrieve.
+2. **Rule-based intent routing** — cheap and testable, but unknown phrasings fall through to the docs path and may `refuse` instead of clarifying. A small classifier might be smoother, at the cost of another model call and less predictability.
+3. **Quote tolerance in the output guardrail** — one non-verbatim quote is dropped if another quote still binds. That avoids brittle refusals on minor paraphrase, but a wrong dropped quote could hide that the model drifted. Tightening to “all quotes must bind” would refuse more often.
+
 ## What is not done
 
-- Score floors (`0.30`, `0.72`) are starting values. MiniLM scores run lower than OpenAI embeddings, so calibrate them against `evals/questions.json`.
+- Score floors still need calibration against `evals/questions.json` after more live runs.
 - Text before the first `##` heading of a page is not chunked yet.
-- Intent routing is rule-based. A phrase it does not know goes to the docs and is refused if the docs do not cover it, which is safe but blunt.
+- Intent routing stays rule-based by design for now (see decision 2 above).
