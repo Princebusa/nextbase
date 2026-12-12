@@ -2,6 +2,16 @@
 
 Express server for the documentation-grounded support assistant. Node runs the compiled server. Chat calls Groq (`openai/gpt-oss-20b`). Doc embeddings are local `sentence-transformers/all-MiniLM-L6-v2` vectors in Qdrant. The browser never sees the chat key.
 
+## Reviewer: API shapes
+
+See **[docs/API.md](../../docs/API.md)** for:
+
+- `POST /api/v1/chat` request and response fields
+- What `answer.status`, `run.stopReason`, `sources`, and `nextAction` mean
+- Streaming (`stream: true`) event order
+- Multi-turn with `conversationId`
+- Error codes and sample curls (succeed / refuse / escalate)
+
 ## Commands
 
 From the monorepo root, copy `.env.example` to `.env`, then:
@@ -25,10 +35,13 @@ npm run dev -w api
 | `npm test -w api` | Guardrail, router, memory, context, and harness tests |
 | `npm run typecheck -w api` | `tsc --noEmit` |
 
-`GET /api/v1/health` returns `database: "up"` or HTTP 503.
+Quick smoke:
 
-`POST /api/v1/chat` body: `{ "conversationId"?: string, "message": string }`.
-
-`GET /api/v1/conversations/:id` returns the server transcript.
+```bash
+curl -s http://localhost:4000/api/v1/health
+curl -s http://localhost:4000/api/v1/chat \
+  -H "content-type: application/json" \
+  -d "{\"message\":\"How do I connect Telegram?\"}"
+```
 
 `POST /api/v1/admin/ingest` stays closed until `INGEST_TOKEN` is set. Send `Authorization: Bearer <token>`.

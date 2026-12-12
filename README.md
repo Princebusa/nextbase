@@ -31,11 +31,13 @@ The API listens on `http://localhost:4000`. In another terminal:
 npm run dev -w web
 ```
 
-Open `http://localhost:3000`. Ask a question there. The answer shows a status, and "What I used" lists the harness steps. Sources stay collapsed until you open them.
+Open `http://localhost:3000`. Ask a question there. Each answer shows a status label, the grounded text, clickable source headings, and a next step when one is needed (for example the **Talk to a human** card).
 
 `GET /api/v1/health` returns `database: "up"` when Postgres is reachable and `vectors: "up"` when Qdrant is reachable. Postgres keeps the transcript. Qdrant keeps the doc chunks.
 
-## Ask one question
+## Ask one question (API)
+
+Full request and response shapes, streaming events, status codes, and reviewer sample curls: **[docs/API.md](docs/API.md)**.
 
 ```bash
 curl -s http://localhost:4000/api/v1/chat \
@@ -43,9 +45,7 @@ curl -s http://localhost:4000/api/v1/chat \
   -d "{\"message\":\"How do I connect Telegram?\"}"
 ```
 
-The JSON includes `answer`, `sources` (a quote from a retrieved chunk), and `run.steps`.
-
-Add `"stream": true` to get server-sent events instead. `step` events arrive as the harness works, then `answer` (status and label), `delta` pieces of the verified text, and a final `done` event with the same JSON as above. Text is sent only after the quote check passes. An `error` event carries `code` and `message`.
+The JSON includes `answer` (text + status + label), `sources` (quote + docs URL + section), `nextAction`, and `run.steps` so you can see what the harness did.
 
 ```bash
 curl -N http://localhost:4000/api/v1/chat \
@@ -87,6 +87,11 @@ Each turn is a run with a fixed state machine, built from layers under `apps/api
 | `harness/` | The bounded state machine and its steps. Code owns transitions and budgets. |
 | `tools/` | `search_docs` and `expand_section`. |
 
-Only the docs path calls the model. See [docs/DESIGN.md](docs/DESIGN.md) for the turn diagram, the guardrail table, and the budgets.
+Only the docs path calls the model.
+
+| Doc | Contents |
+|---|---|
+| [docs/API.md](docs/API.md) | HTTP API: request/response shapes, streaming, errors, sample curls |
+| [docs/DESIGN.md](docs/DESIGN.md) | Architecture, knowledge / conflict / escalation policy, budgets |
 
 Score floors start at `0.30` and `0.72` in `.env.example`. Change them after you look at real retrieval scores.
