@@ -120,7 +120,7 @@ Full request/response shapes: [API.md](./API.md).
 | `WEB_PORT` | no | Web | Default `3000` |
 | `INGEST_TOKEN` | no | API | Leave empty unless you need `POST /api/v1/admin/ingest` |
 
-See `.env.example` for the full list (harness budgets, model names, score floors).
+Copy from `.env.example`. Harness / retrieval / chunk knobs have code defaults and are not required in `.env`.
 
 ---
 
