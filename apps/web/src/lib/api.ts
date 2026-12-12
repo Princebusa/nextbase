@@ -67,14 +67,29 @@ export type ChatResponse = {
 
 let originPromise: Promise<string> | null = null
 
+const DEFAULT_API_URL = "http://localhost:4000"
+
+// Vite bakes this in at build time (see vite.config.ts). Dev still serves /api-public-config.
+function builtInApiUrl(): string | null {
+  const value = import.meta.env.PUBLIC_API_URL
+  if (typeof value === "string" && value.trim()) return value.trim().replace(/\/$/, "")
+  return null
+}
+
 function apiOrigin(): Promise<string> {
+  const baked = builtInApiUrl()
+  if (baked) {
+    originPromise ??= Promise.resolve(baked)
+    return originPromise
+  }
+
   originPromise ??= fetch("/api-public-config")
     .then(async (response) => {
-      if (!response.ok) return "http://localhost:4000"
+      if (!response.ok) return DEFAULT_API_URL
       const body = (await response.json()) as { apiUrl?: string }
-      return (body.apiUrl || "http://localhost:4000").replace(/\/$/, "")
+      return (body.apiUrl || DEFAULT_API_URL).replace(/\/$/, "")
     })
-    .catch(() => "http://localhost:4000")
+    .catch(() => DEFAULT_API_URL)
   return originPromise
 }
 
