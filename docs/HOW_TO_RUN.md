@@ -2,6 +2,8 @@
 
 One path: set up once, then start **API + UI with a single command**.
 
+This project uses **cloud Postgres** and **Qdrant Cloud**. There is no local Docker dependency.
+
 | Service | URL |
 |---|---|
 | Chat UI | http://localhost:3000 |
@@ -13,10 +15,11 @@ One path: set up once, then start **API + UI with a single command**.
 ## Requirements
 
 - **Node.js 22+**
-- **Docker** (local Postgres + Qdrant), **or** your own Postgres URL and Qdrant Cloud URL/key
-- A **Groq API key** for chat (`GROQ_API_KEY`)
+- A **cloud Postgres** database (for example Neon) → `DATABASE_URL`
+- A **Qdrant Cloud** cluster → `QDRANT_URL` + `QDRANT_API_KEY`
+- A **Groq API key** for chat → `GROQ_API_KEY`
 
-Embeddings run locally (`sentence-transformers/all-MiniLM-L6-v2`). No OpenAI embedding key is needed.
+Embeddings run locally on the API machine (`sentence-transformers/all-MiniLM-L6-v2`). Vectors are stored in Qdrant Cloud. No OpenAI embedding key is needed.
 
 ---
 
@@ -28,14 +31,21 @@ From the **repo root** (`monorepo/`):
 cp .env.example .env
 ```
 
-Edit `.env` and set at least:
+Edit `.env` and set:
 
 ```env
 GROQ_API_KEY=your_groq_key_here
+DATABASE_URL=postgresql://USER:PASSWORD@HOST/DB?sslmode=require
+QDRANT_URL=https://YOUR-CLUSTER.aws.cloud.qdrant.io
+QDRANT_API_KEY=your_qdrant_api_key
 ```
 
-If you use the included Docker stack, leave the defaults for `DATABASE_URL` and `QDRANT_URL`.  
-If you use hosted Postgres / Qdrant Cloud, set `DATABASE_URL`, `QDRANT_URL`, and `QDRANT_API_KEY` instead.
+Leave local defaults for:
+
+```env
+PUBLIC_API_URL=http://localhost:4000
+WEB_ORIGIN=http://localhost:3000
+```
 
 Then run:
 
@@ -45,19 +55,11 @@ npm run setup
 
 That command:
 
-1. Starts Postgres + Qdrant (`docker compose up -d`)
-2. Installs dependencies (`npm install`)
-3. Generates the Prisma client and applies migrations
-4. Ingests Ampere docs into Qdrant (first run can take a few minutes)
+1. Installs dependencies (`npm install`)
+2. Generates the Prisma client and applies migrations to cloud Postgres
+3. Ingests Ampere docs into Qdrant Cloud (first run can take a few minutes; the MiniLM model downloads once into `.cache/`)
 
-**Skip Docker** if your `.env` already points at hosted Postgres and Qdrant:
-
-```bash
-npm install
-npm run db:generate -w api
-npm run db:deploy -w api
-npm run ingest -w api
-```
+If the docs are already ingested into your Qdrant collection, you can skip ingest later and only run migrate when the schema changes.
 
 ---
 
@@ -103,9 +105,9 @@ Full request/response shapes: [API.md](./API.md).
 | Variable | Required | Used by | Notes |
 |---|---|---|---|
 | `GROQ_API_KEY` | yes | API | Chat model key (never sent to the browser) |
-| `DATABASE_URL` | yes | API | Postgres connection string |
-| `QDRANT_URL` | yes | API | Vector store URL |
-| `QDRANT_API_KEY` | if cloud | API | Empty for local Docker Qdrant |
+| `DATABASE_URL` | yes | API | Cloud Postgres connection string |
+| `QDRANT_URL` | yes | API | Qdrant Cloud cluster URL |
+| `QDRANT_API_KEY` | yes | API | Qdrant Cloud API key |
 | `QDRANT_COLLECTION` | no | API | Default `ampere_docs` |
 | `PUBLIC_API_URL` | yes for UI | Web | Local default `http://localhost:4000` |
 | `WEB_ORIGIN` | yes | API | CORS origin; local default `http://localhost:3000` |
@@ -122,8 +124,8 @@ See `.env.example` for the full list (harness budgets, model names, score floors
 | Symptom | Check |
 |---|---|
 | UI loads but answers fail | `curl http://localhost:4000/api/v1/health` — need `database` and `vectors` both `"up"` |
-| Health says database down | `docker compose ps` or your `DATABASE_URL` |
-| Health says vectors down | Qdrant running, or `QDRANT_URL` / `QDRANT_API_KEY` |
+| Health says database down | `DATABASE_URL` (Neon pooler URL, SSL, IP allowlist if any) |
+| Health says vectors down | `QDRANT_URL` and `QDRANT_API_KEY` |
 | Empty / “not documented” for basic docs questions | Run `npm run ingest -w api` again |
 | CORS errors in the browser | `WEB_ORIGIN` must match the UI origin (`http://localhost:3000`) |
 | Groq / model errors | `GROQ_API_KEY` set; free tier may rate-limit (fallbacks are in `.env`) |

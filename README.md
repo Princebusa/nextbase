@@ -10,13 +10,13 @@ The Express API in `apps/api`, and the React chat in `apps/web`. The browser cal
 
 ## How to run (API + UI in one command)
 
-Requirements: Node.js 22+, Docker (or hosted Postgres + Qdrant), and a Groq API key. Embeddings run locally.
+Requirements: Node.js 22+, **cloud Postgres**, **Qdrant Cloud**, and a Groq API key. Embeddings run locally on the API host; vectors live in Qdrant Cloud. No Docker.
 
 ```bash
 cp .env.example .env
-# set GROQ_API_KEY=… in .env
+# set GROQ_API_KEY, DATABASE_URL, QDRANT_URL, QDRANT_API_KEY in .env
 
-npm run setup    # once: Docker, install, DB migrate, ingest docs
+npm run setup    # once: install, DB migrate, ingest docs into Qdrant Cloud
 npm run dev      # starts API (:4000) and UI (:3000) together
 ```
 
@@ -24,7 +24,7 @@ Open **http://localhost:3000**. Ask: `How do I connect Telegram?`
 
 You should see a status label, grounded answer text, clickable source headings, and a next step when one is needed (for example the **Talk to a human** card).
 
-`npm run setup` runs `docker compose up -d`, installs packages, applies Prisma migrations, and embeds the Ampere docs into Qdrant. Chat uses Groq (`openai/gpt-oss-20b`); each model has its own free token budget, so a 429 moves to the next entry in `CHAT_FALLBACK_MODELS`. Leave `INGEST_TOKEN` empty unless you need `POST /api/v1/admin/ingest`.
+`npm run setup` installs packages, applies Prisma migrations to cloud Postgres, and embeds the Ampere docs into Qdrant Cloud. Chat uses Groq (`openai/gpt-oss-20b`); each model has its own free token budget, so a 429 moves to the next entry in `CHAT_FALLBACK_MODELS`. Leave `INGEST_TOKEN` empty unless you need `POST /api/v1/admin/ingest`.
 
 Health check: `GET http://localhost:4000/api/v1/health` → `database: "up"` and `vectors: "up"`.
 
